@@ -11,7 +11,7 @@
 
 | Task | Temperature | top_p | Max output tokens | Why |
 |---|---|---|---|---|
-| Policy Q&A `/ai/chat` | `TEMPERATURE` = 0.2 | `TOP_P` = 1.0 | `MAX_OUTPUT_TOKENS` = 500 | Factual, repeatable answers. A JSON object plus an answer of at most 120 words fits easily |
+| Policy Q&A `/ai/chat` | `TEMPERATURE` = 0.0 | `TOP_P` = 1.0 | `MAX_OUTPUT_TOKENS` = 500 | Deterministic, factual, repeatable policy answers (highest E2 consistency `0.5333` at `0.8333` accuracy). A JSON object plus an answer of at most 120 words fits easily |
 | Transaction explanation | `TX_EXPLAIN_TEMPERATURE` = 0.3 | `TOP_P` = 1.0 | `TX_EXPLAIN_MAX_OUTPUT_TOKENS` = 400 | Slightly more natural wording. The data is fixed by the tool result |
 | Embeddings | n/a | n/a | n/a | Deterministic |
 
@@ -41,12 +41,12 @@ P, C, E = COST_PER_1K_PROMPT_TOKENS_USD, COST_PER_1K_COMPLETION_TOKENS_USD, COST
 
 Set P, C and E in `.env` from the **current Azure OpenAI pricing page** for your deployed models. They default to 0.0. Then read `cost_estimate.cost_per_1000_questions` from `GET /ai/stats`.
 
-**Worked example. EXAMPLE prices and ESTIMATED token counts, not measurements.** The token counts are estimated from the prompt arithmetic. With the service's own chunker at 600/80, chunks of documents 01..05 average 536 tokens, plus a header line of about 34 tokens. So the prompt is system 363 + user wrapper 13 + 4 x about 570 + question about 20, which gives about 2,700 prompt tokens. The answer is about 80 completion tokens and the question embedding about 15 tokens. Replace these with the `avg_tokens_per_answered_question` values from `GET /ai/stats` after a real run.
+**Measured token averages from `eval/experiment_results.csv` (E1-E5 on `gpt-6-luna` + `text-embedding-3-small`, `SIMILARITY_THRESHOLD=0.40`).** In [`harness/run_experiments.py`](../harness/run_experiments.py), `EV-01..06` and `EV-11` invoke Azure OpenAI chat completions ("paid answers"), while `EV-07`/`EV-08` (threshold `NOT_FOUND`), `EV-09`/`EV-10` (`BLOCKED_INJECTION`), and `EV-12` (`REFUSED_ACTION`) short-circuit with `0` chat tokens. Replace `P`, `C`, `E` below with your `COST_PER_1K_*_USD` rates in `.env` and read live totals from `GET /ai/stats`.
 
-| Scenario | avg prompt | avg completion | avg embedding | P (EXAMPLE, $/1k) | C (EXAMPLE, $/1k) | E (EXAMPLE, $/1k) | Cost / question | **Cost / 1,000 questions** |
-|---|---|---|---|---|---|---|---|---|
-| TOP_K=4, larger chat model | 2,700 | 80 | 15 | 0.0025 | 0.010 | 0.00002 | 2.7x0.0025 + 0.08x0.010 + 0.015x0.00002 = $0.00755 | **$7.55** |
-| TOP_K=2, larger chat model | 1,550 | 80 | 15 | 0.0025 | 0.010 | 0.00002 | 0.003875 + 0.0008 + 0.0000003 = $0.00468 | **$4.68** |
-| TOP_K=4, small chat model | 2,700 | 80 | 15 | 0.00015 | 0.0006 | 0.00002 | 0.000405 + 0.000048 + 0.0000003 = $0.00045 | **$0.45** |
+| Configuration (measured E4) | Paid avg prompt | Paid avg completion | Overall avg prompt (12 cases) | Overall avg completion (12 cases) | Formula per 1,000 queries (`P, C, E` = USD per 1k tokens) |
+|---|---|---|---|---|---|
+| **`TOP_K=2` (recommended)** | **1,543.1** | **93.6** | **900.2** | **54.6** | `900.2 * P + 54.6 * C + avg_emb * E` (or `1543.1 * P + 93.6 * C + avg_emb * E` for paid-only queries) |
+| `TOP_K=4` (high-coverage alt.) | 2,371.0 | 107.7 | 1,383.1 | 62.8 | `1383.1 * P + 62.8 * C + avg_emb * E` |
+| `TOP_K=8` | 2,841.0 | 108.7 | 1,657.2 | 63.4 | `1657.2 * P + 63.4 * C + avg_emb * E` |
 
-Reading the table: prompt tokens dominate, so `TOP_K x CHUNK_SIZE_TOKENS` is the main cost lever (measured in E4). Questions that guardrails refuse without a model call cost nothing. Threshold-gated `NOT_FOUND` rows have zero chat tokens and lower the average. One full ingestion of documents 01..05 at 600/80 embeds about 8.0k tokens (15 chunks, measured locally with the service chunker), a one-off cost that the per-question figure does not include.
+Reading the table: prompt tokens (`TOP_K x CHUNK_SIZE_TOKENS`) dominate cost. Dropping from `TOP_K=4` to `TOP_K=2` cuts average overall tokens per query from `1,445.9` to `954.75` (`-34.0%`), saving ~`483` prompt tokens/query while holding the same `0.9167` evaluation pass rate. Questions blocked by guardrails or threshold-gated `NOT_FOUND` cost zero chat tokens. One full ingestion of documents `01..05` at `600/80` embeds `15` Qdrant chunks (~8.0k tokens locally), a one-off cost excluded from per-question averages.

@@ -11,6 +11,22 @@ Azure is used for exactly two things: **Azure OpenAI** (chat + embeddings) and *
 
 > Built for EY AI Training, Assessment 2 (Capstone).
 
+## Deliverables Index (D1-D9 in Assessment §6 Order)
+
+See [docs/DELIVERABLES.md](docs/DELIVERABLES.md) for the full submission checklist mapped to Appendix E.
+
+| # | Deliverable (Assessment §6) | Location / Evidence |
+|---|---|---|
+| **D1** | Working application, all 8 services + UI running locally | [`services/`](services/), [`frontend/`](frontend/), [`harness/verify_demo_e2e.py`](harness/verify_demo_e2e.py) |
+| **D2** | Architecture document (service diagram, data ownership, events, AI flow) | [`docs/03-architecture.md`](docs/03-architecture.md) (required §5.1/5.2 notes: [`docs/01-use-cases.md`](docs/01-use-cases.md), [`docs/02-llm-fundamentals.md`](docs/02-llm-fundamentals.md)) |
+| **D3** | API collection covering all core and AI endpoints | [`postman/bank-genai-capstone.postman_collection.json`](postman/bank-genai-capstone.postman_collection.json) & [`docs/postman-collection.md`](docs/postman-collection.md) |
+| **D4** | `docker-compose.yml`, Dockerfiles, `.env.example`, `README` | [`docker-compose.yml`](docker-compose.yml), `services/*/Dockerfile`, [`frontend/Dockerfile`](frontend/Dockerfile), [`.env.example`](.env.example), [`README.md`](README.md) |
+| **D5** | Prompt templates with versions | [`prompts/`](prompts/) & [`docs/prompt-templates.md`](docs/prompt-templates.md) |
+| **D6** | RAG evidence (Blob container, ingestion logs, vector DB stats, cited Q&A) | [`docs/04-rag-evidence.md`](docs/04-rag-evidence.md) + UI Admin/Assistant screenshots |
+| **D7** | Experiment log and evaluation set | [`docs/05-experiments.md`](docs/05-experiments.md), [`eval/eval_set.json`](eval/eval_set.json), [`eval/experiment_results.csv`](eval/experiment_results.csv), [`eval/experiment_summary.json`](eval/experiment_summary.json) |
+| **D8** | Governance note and guardrail test results | [`docs/06-governance.md`](docs/06-governance.md) |
+| **D9** | Final presentation and live demo (15 min + 5 min Q&A) | Mapped in [Section 8](#8-assessment-demo-script-mapping) below (steps 9-18) |
+
 ---
 
 ## 1. Architecture
@@ -257,7 +273,7 @@ Run from a clean start (`docker compose down -v`, then `docker compose up --buil
 | # | Demo step | How to show it | `verify_demo_e2e.py` check |
 |---|---|---|---|
 | 9 | `docker compose up`, all services healthy | `docker compose ps` (all `healthy`), `GET :8000/health` | 1 |
-| 10 | Register two customers, log in, open an account each | UI Banking tab or Postman folders 1-3: `POST /auth/register`, `/auth/login`, `POST /customers`, `POST /accounts` | 2 |
+| 10 | Register two customers, verify KYC, open an account each | UI Banking tab -> submit KYC (`PENDING`) -> Admin tab -> Approve KYC (`POST /customers/{id}/kyc`) -> Banking tab -> `+ Open Account` (unverified `POST /accounts` returns `409 KYC_NOT_VERIFIED`; Postman folders 1-3) | 2 |
 | 11 | Deposit, transfer, both balances, recorded notification | `POST /transactions/deposit`, `/transactions/transfer` (repeat the same `requestId` to show the idempotent replay), `GET /accounts/{id}`, `GET /notifications`; event visible in the RabbitMQ UI | 3 |
 | 12 | Customer A cannot read B's account | A's token on `GET /accounts/{B id}` and its statement -> `403 FORBIDDEN_RESOURCE` | 4 |
 | 13 | ADMIN uploads a new document and ingests; new chunks in the vector DB | upload `sample-docs/06-fixed-deposit-policy.txt` (`POST /documents`), `POST /ai/ingest`, then `GET /ai/stats` `chunks_per_document` or the Qdrant dashboard | 5 |
@@ -304,4 +320,4 @@ Check the connection string, and that the container `bank-policies` exists in th
 
 ## 10. Known limits
 
-Event publishing is best effort after the DB commit (no transactional outbox). KYC is simulated. Policy limits in the sample documents are explained by the AI, not enforced by banking code. Service-to-service trust relies on network isolation plus gateway header stripping. See [context/01 section 10](context/01-architecture.md).
+Event publishing is best effort after the DB commit (no transactional outbox). KYC starts `PENDING` on profile creation and requires `ADMIN` verification (`POST /customers/{id}/kyc`) before opening an account (no document-vision upload). Policy limits in the sample documents are explained by the AI, not enforced by banking code. Service-to-service trust relies on network isolation plus gateway header stripping. See [context/01 section 10](context/01-architecture.md).

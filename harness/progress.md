@@ -3,43 +3,36 @@
 Checkpoint log. Read with `harness/features.json` at the start of every session (CLAUDE.md section 5). Flip a feature to `"passes": true` only after a passing test or a verified manual check.
 
 ## Resume here
-Live stack verification and experiments (`DEP-01`, `EXP-01..05`). All 8 services, prompts, frontend, Postman collection, docs, and unit/API tests are complete and passing locally. Once `.env` and Docker Desktop are ready, run `docker compose up -d --build`, `.venv/Scripts/python harness/verify_demo_e2e.py`, and `.venv/Scripts/python harness/run_experiments.py`.
+Local clean Docker Compose verification (`DEP-01`) + end-to-end demo smoke run (`harness/verify_demo_e2e.py`) on the updated admin-in-the-loop KYC code and Burgundy/Beige interactive frontend.
 
 ## Phase A - harness: DONE
-- [x] `harness/features.json` (updated with locally verified `passes: true` for B1-B7, RAG-01..06, LLM-01..06, GOV-01..08, DEP-02, DEP-03; `EXP-01..05` and `DEP-01` remain `false` pending live Docker/Azure run)
+- [x] `harness/features.json` (`passes: true` for B1-B7, RAG-01..06, LLM-01..06, GOV-01..08, EXP-01..05, DEP-02, DEP-03; `DEP-01` awaits local Docker Desktop clean rebuild verification)
 - [x] `harness/test_db.py` throwaway PostgreSQL 16 for service tests (port 55433)
-- [x] `harness/secret_scan.py` (exit 0 on the current tree)
-- [x] `harness/verify_demo_e2e.py` (10 live demo checks against the gateway)
-- [x] `harness/run_experiments.py` (E1-E5 through the running stack; `--dry-run`, `--only`; includes GPT-5/6 `reasoning_effort="none"` + `max_completion_tokens` handling in `model_only_call`)
+- [x] `harness/secret_scan.py` (exit 0 clean)
+- [x] `harness/verify_demo_e2e.py` (10 live checks updated for `PENDING` -> ADMIN KYC approval -> account creation + `409 KYC_NOT_VERIFIED` + `403 FORBIDDEN_ROLE`)
+- [x] `harness/run_experiments.py` (executed E1-E5: 15 configs, 244 queries logged to `eval/experiment_results.csv` and `eval/experiment_summary.json`)
 - [x] `prompts/model_only_v1.yaml` (E5 only)
 
-## Phase B - services: DONE (verified locally)
-- [x] `auth-service` (B1): 15/15 pytest tests passing
-- [x] `customer-service` (B2): 7/7 pytest tests passing
-- [x] `account-service` (B2, B7): 13/13 pytest tests passing
-- [x] `transaction-service` (B3, B4, B5): 9/9 pytest tests passing
-- [x] `notification-service` (B6): 8/8 vitest tests passing
-- [x] `document-service` (RAG-01): 10/10 pytest tests passing
-- [x] `ai-assistant-service` (RAG-02..06, LLM-01..06, GOV-01..08): 69/69 pytest tests passing (incl. `gpt-6-luna` / GPT-5/6 `reasoning_effort="none"` + `max_completion_tokens` + BadRequest fallback tests) + `prompts/rag_*.yaml`, `prompts/tx_explain_v1.yaml`
-- [x] `api-gateway`: 13/13 vitest tests passing (routing, JWT, header stripping, rate limits)
-- [x] Harmonized `app/core.py` (JSON logging for uvicorn/pika + 400 `BAD_REQUEST` for non-object body) and `--no-access-log` across all 6 Python services
+## Phase B - services: DONE (verified locally after latest edits)
+- [x] `auth-service` (B1): 15/15 pytest passing
+- [x] `customer-service` (B2, Admin KYC): 8/8 pytest passing (`PENDING` default, `GET /customers`, `POST /customers/{id}/kyc`, resubmission when `REJECTED`)
+- [x] `account-service` (B2, B7): 14/14 pytest passing (enforces `kyc_status == "VERIFIED"` -> else `409 KYC_NOT_VERIFIED`)
+- [x] `transaction-service` (B3, B4, B5): 9/9 pytest passing
+- [x] `notification-service` (B6): 8/8 vitest passing
+- [x] `document-service` (RAG-01): 10/10 pytest passing
+- [x] `ai-assistant-service` (RAG-02..06, LLM-01..06, GOV-01..08): 73/73 pytest passing
+- [x] `api-gateway`: 13/13 vitest passing (routes `GET /customers` & `POST /customers/{id}/kyc` as `adminOnly: true`)
 
 ## Phase C - compose / UI / Postman: DONE (static + build verified)
-- [x] `docker-compose.yml` validated with `docker compose --env-file .env.example config -q` (exit 0); live `docker compose up` (`DEP-01`) awaits Docker Desktop + `.env`
-- [x] `frontend/` (React + Vite + TS): `tsc --noEmit && vite build` clean
-- [x] `postman/bank-genai-capstone.postman_collection.json` complete across folders 0-7
+- [x] `docker-compose.yml` validated with `docker compose config -q` (exit 0)
+- [x] `frontend/` (Burgundy & Warm Beige theme, 3-step KYC onboarding stepper, Admin KYC queue, interactive account quick-actions, balance preview, idempotent replay comparison, searchable statements & expanded audit logs): `tsc --noEmit && vite build` clean
+- [x] `postman/bank-genai-capstone.postman_collection.json`: JSON valid, folders `0`-`7` updated with Admin KYC verification and RBAC checks
 
-## Phase D - docs / final: IN PROGRESS (live runs pending)
-- [x] `README.md` (`DEP-03`), `docs/01-use-cases.md`, `docs/02-llm-fundamentals.md`, `docs/03-architecture.md`, `docs/05-experiments.md` (template), `docs/06-governance.md`
-- [x] `harness/secret_scan.py` clean (exit 0, `DEP-02`)
-- [ ] Start Docker stack (`DEP-01`) and run `harness/verify_demo_e2e.py`
-- [ ] Run `harness/run_experiments.py`, record E1-E5 in `docs/05-experiments.md` and `eval/experiment_summary.json` (`EXP-01..05`)
-
-## Manual steps remaining
-1. `cp .env.example .env` and fill in the Azure OpenAI endpoint/key/API version/deployments (e.g. `gpt-6-luna` or `gpt-4o-mini`, plus `text-embedding-3-small`), the Azure Storage connection string, `JWT_SECRET`, `ADMIN_PASSWORD`, all `*_DB_PASSWORD` and `RABBITMQ_DEFAULT_PASS` (never commit `.env`).
-2. Start Docker Desktop, then `docker compose up -d --build`.
-3. Upload `sample-docs/01..05` (keep `06` for demo step 13), ingest, calibrate `SIMILARITY_THRESHOLD` if needed, run `.venv/Scripts/python harness/run_experiments.py`, and run `.venv/Scripts/python harness/verify_demo_e2e.py`.
-4. Set the `COST_PER_1K_*` prices for the deployed models and update `docs/05-experiments.md` + `harness/features.json` (`DEP-01`, `EXP-01..05`) after the live runs pass.
-
-## Blockers / deviations
-- In this verification environment, `.env` is absent (no live Azure OpenAI / Azure Blob credentials) and the Docker Desktop daemon is not running (`npipe:////./pipe/dockerDesktopLinuxEngine` unavailable), so `DEP-01`, `verify_demo_e2e.py`, and `EXP-01..05` remain pending until executed against a running Docker + Azure setup.
+## Phase D - docs / deliverables (ordered D1-D9 per PDF §6): DONE (except live local DEP-01 rebuild check)
+- [x] `docs/DELIVERABLES.md` & `README.md`: deliverables D1-D9 indexed in exact Assessment §6 order; Demo step 10 and Known Limits updated for admin-in-the-loop KYC
+- [x] `docs/01-use-cases.md` (§5.1 required evidence), `docs/02-llm-fundamentals.md` (§5.2 required evidence, updated with `TEMPERATURE=0.0` & measured CSV token averages), `docs/03-architecture.md` (D2)
+- [x] `docs/postman-collection.md` (D3 companion doc) & `docs/prompt-templates.md` (D5 companion doc)
+- [x] `docs/04-rag-evidence.md` (D6): Blob corpus, Qdrant stats (`15` chunks at `600/80`), threshold calibration (`0.40`), `EV-01..08` cited + `NOT_FOUND` evidence
+- [x] `docs/05-experiments.md` (D7): full measured tables E1-E5 and final recommended config matching `eval/experiment_summary.json`
+- [x] `docs/06-governance.md` (D8): measured unit + E1-E5 guardrail pass results and EV-11 PII-free audit sample format
+- [ ] Start local Docker Desktop, run clean rebuild (`docker compose down -v && docker compose up -d --build`) to apply `customer-service/db/init.sql`, verify `DEP-01` (`docker compose ps`), upload `sample-docs/01..05`, run `.venv/Scripts/python harness/verify_demo_e2e.py`, then delete doc 06 and re-ingest before live demo.

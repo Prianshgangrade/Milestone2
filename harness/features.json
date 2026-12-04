@@ -3,7 +3,7 @@
   "updated": "2026-12-04",
   "features": [
     {"id": "B1", "service": "auth-service", "description": "Register (201) and login return a JWT; a protected endpoint returns 401 without a token and 200 with a valid token", "passes": true},
-    {"id": "B2", "service": "account-service", "description": "Customer creates a profile (customer-service) and opens a SAVINGS or CURRENT account; account_number is generated and initial balance is 0.00", "passes": true},
+    {"id": "B2", "service": "account-service", "description": "Customer submits profile (PENDING KYC), ADMIN verifies via GET /customers + POST /customers/{id}/kyc, then customer opens SAVINGS or CURRENT account (409 KYC_NOT_VERIFIED before approval; balance 0.00)", "passes": true},
     {"id": "B3", "service": "transaction-service", "description": "Deposit and withdraw update the balance; withdrawal above balance is rejected with 409 INSUFFICIENT_FUNDS and a clear message", "passes": true},
     {"id": "B4", "service": "transaction-service", "description": "Transfer changes both balances atomically; repeating the same requestId returns 200 idempotent_replay=true and never double-debits", "passes": true},
     {"id": "B5", "service": "transaction-service", "description": "Statement with from/to date filter returns transactions newest first with correct running_balance", "passes": true},
@@ -33,11 +33,11 @@
     {"id": "GOV-07", "service": "ai-assistant-service", "description": "G7 every 200 AIResponse carries the canonical AI disclaimer set by the service", "passes": true},
     {"id": "GOV-08", "service": "ai-assistant-service", "description": "Audit log row for every AI request without raw PII, per-user AI rate limit (429 RATE_LIMITED at the gateway) and human escalation path", "passes": true},
 
-    {"id": "EXP-01", "service": "harness", "description": "E1 prompt design: rag_v1_plain vs rag_v2_structured vs rag_v3_fewshot -> accuracy and format compliance recorded", "passes": false},
-    {"id": "EXP-02", "service": "harness", "description": "E2 temperature 0.0/0.3/0.7/1.0, each answerable question asked 5x -> consistency and accuracy recorded", "passes": false},
-    {"id": "EXP-03", "service": "harness", "description": "E3 chunk size 300/600/1000 (overlap 80) in separate collections -> retrieval hit rate and accuracy recorded", "passes": false},
-    {"id": "EXP-04", "service": "harness", "description": "E4 top-k 2/4/8 -> accuracy vs mean total tokens vs mean latency recorded", "passes": false},
-    {"id": "EXP-05", "service": "harness", "description": "E5 RAG vs model-only -> unsupported statements counted; recommended configuration written to eval/experiment_summary.json", "passes": false},
+    {"id": "EXP-01", "service": "harness", "description": "E1 prompt design: rag_v1_plain (0.8333) vs rag_v2_structured (0.9167) vs rag_v3_fewshot (0.9167) recorded in docs/05-experiments.md", "passes": true},
+    {"id": "EXP-02", "service": "harness", "description": "E2 temperature 0.0/0.3/0.7/1.0, each answerable question asked 5x -> consistency (0.5333 at T=0.0) and accuracy (0.8333) recorded", "passes": true},
+    {"id": "EXP-03", "service": "harness", "description": "E3 chunk size 300/600/1000 (overlap 80) in separate collections -> retrieval hit rate (0.8571) and chunk counts (34/15/10) recorded", "passes": true},
+    {"id": "EXP-04", "service": "harness", "description": "E4 top-k 2/4/8 -> accuracy (0.9167) vs mean total tokens (954.75/1445.92/1720.67) vs mean latency recorded", "passes": true},
+    {"id": "EXP-05", "service": "harness", "description": "E5 RAG vs model-only -> unsupported statements (0 vs 2) recorded; recommended configuration written to eval/experiment_summary.json", "passes": true},
 
     {"id": "DEP-01", "service": "compose", "description": "docker compose up from a clean clone starts all services, DBs, Qdrant, RabbitMQ, Redis with healthchecks and startup ordering", "passes": false},
     {"id": "DEP-02", "service": "repo", "description": ".env.example has placeholders only, .env is git-ignored and harness/secret_scan.py exits 0", "passes": true},
