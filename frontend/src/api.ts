@@ -1,6 +1,18 @@
 // Thin fetch wrapper: every call goes through api-gateway only.
 export const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/+$/, '');
 
+// crypto.randomUUID() exists only in secure contexts (HTTPS / localhost). When the UI is
+// opened over plain http://<server-ip>, fall back to a v4 UUID built from getRandomValues,
+// which is available everywhere.
+export function uuid(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
 export interface ApiErrorBody {
   code: string;
   message: string;
@@ -194,7 +206,7 @@ export function onCall(fn: Listener): () => void {
 }
 
 export async function api<T = unknown>(method: string, path: string, body?: unknown): Promise<ApiResult<T>> {
-  const correlationId = crypto.randomUUID();
+  const correlationId = uuid();
   const headers: Record<string, string> = { 'X-Correlation-ID': correlationId };
   if (token) headers.Authorization = `Bearer ${token}`;
   let payload: BodyInit | undefined;
@@ -251,7 +263,7 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
 }
 
 export async function downloadDocument(name: string): Promise<void> {
-  const correlationId = crypto.randomUUID();
+  const correlationId = uuid();
   const headers: Record<string, string> = { 'X-Correlation-ID': correlationId };
   if (token) headers.Authorization = `Bearer ${token}`;
   const res = await fetch(`${API_BASE}/documents/${encodeURIComponent(name)}`, { headers });

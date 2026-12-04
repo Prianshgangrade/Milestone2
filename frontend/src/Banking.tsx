@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   api,
+  uuid,
   fmtTime,
   money,
   type Account,
@@ -46,7 +47,7 @@ export default function Banking({
   const [amount, setAmount] = useState('');
   const [desc, setDesc] = useState('');
   const [toNumber, setToNumber] = useState('');
-  const [requestId, setRequestId] = useState<string>(() => crypto.randomUUID());
+  const [requestId, setRequestId] = useState<string>(() => uuid());
   const [lastTransferReq, setLastTransferReq] = useState<{
     requestId: string;
     from_account_id: string;
@@ -730,7 +731,7 @@ export default function Banking({
                       type="button"
                       className="btn btn-sm"
                       onClick={() => {
-                        setRequestId(crypto.randomUUID());
+                        setRequestId(uuid());
                         setFirstTransferRes(null);
                         setReplayTransferRes(null);
                       }}
