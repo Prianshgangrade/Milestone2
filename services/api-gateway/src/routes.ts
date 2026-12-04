@@ -19,8 +19,10 @@ const SEG = "[^/]+";
 
 const RULES: Rule[] = [
   { methods: ["POST"], re: /^\/auth\/(register|login)$/, build: (c) => ({ upstream: c.authUrl, timeoutMs: c.proxyTimeoutMs, isPublic: true }) },
-  { methods: "*", re: /^\/customers$/, build: (c) => ({ upstream: c.customerUrl, timeoutMs: c.proxyTimeoutMs }) },
+  { methods: ["POST"], re: /^\/customers$/, build: (c) => ({ upstream: c.customerUrl, timeoutMs: c.proxyTimeoutMs }) },
+  { methods: ["GET"], re: /^\/customers$/, build: (c) => ({ upstream: c.customerUrl, timeoutMs: c.proxyTimeoutMs, adminOnly: true }) },
   { methods: ["GET"], re: /^\/customers\/me$/, build: (c) => ({ upstream: c.customerUrl, timeoutMs: c.proxyTimeoutMs }) },
+  { methods: ["POST"], re: new RegExp(`^/customers/${SEG}/kyc$`), build: (c) => ({ upstream: c.customerUrl, timeoutMs: c.proxyTimeoutMs, adminOnly: true }) },
   { methods: ["GET"], re: new RegExp(`^/accounts/${SEG}/statement$`), build: (c) => ({ upstream: c.transactionUrl, timeoutMs: c.proxyTimeoutMs }) },
   { methods: "*", re: /^\/accounts$/, build: (c) => ({ upstream: c.accountUrl, timeoutMs: c.proxyTimeoutMs }) },
   { methods: ["GET"], re: new RegExp(`^/accounts/${SEG}$`), build: (c) => ({ upstream: c.accountUrl, timeoutMs: c.proxyTimeoutMs }) },

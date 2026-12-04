@@ -32,8 +32,16 @@ def _get_account(conn, account_id) -> dict:
 @app.post("/accounts", status_code=201)
 def open_account(body: OpenAccountIn, request: Request, user: tuple[str, str] = Depends(core.current_user)):
     uid = user[0]
-    if not clients.customer_exists(uid, core.forward_identity(request)):
+    customer = clients.get_customer(uid, core.forward_identity(request))
+    if customer is None:
         raise ApiError(409, "CUSTOMER_PROFILE_REQUIRED", "Create a customer profile before opening an account")
+    kyc_status = customer.get("kyc_status", "PENDING")
+    if kyc_status != "VERIFIED":
+        raise ApiError(
+            409,
+            "KYC_NOT_VERIFIED",
+            f"Your KYC status is {kyc_status}. An administrator must verify your profile before opening an account.",
+        )
     with db.connect() as conn:
         row = conn.execute("INSERT INTO accounts (owner_user_id, account_type) VALUES (%s, %s) RETURNING *",
                            (uid, body.account_type)).fetchone()

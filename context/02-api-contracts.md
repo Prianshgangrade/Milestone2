@@ -34,7 +34,7 @@ Every non-2xx response from every service (including gateway, framework 404/422/
 | 401 | Not authenticated | `UNAUTHORIZED`, `INVALID_TOKEN`, `TOKEN_EXPIRED`, `INVALID_CREDENTIALS` |
 | 403 | Authenticated but not allowed | `FORBIDDEN_RESOURCE` (someone else's data), `FORBIDDEN_ROLE` (ADMIN-only) |
 | 404 | Not found | `ROUTE_NOT_FOUND`, `CUSTOMER_NOT_FOUND`, `ACCOUNT_NOT_FOUND`, `DOCUMENT_NOT_FOUND` |
-| 409 | State conflict | `EMAIL_ALREADY_REGISTERED`, `PROFILE_ALREADY_EXISTS`, `CUSTOMER_PROFILE_REQUIRED`, `INSUFFICIENT_FUNDS`, `IDEMPOTENCY_KEY_REUSED` |
+| 409 | State conflict | `EMAIL_ALREADY_REGISTERED`, `PROFILE_ALREADY_EXISTS`, `CUSTOMER_PROFILE_REQUIRED`, `KYC_NOT_VERIFIED`, `INSUFFICIENT_FUNDS`, `IDEMPOTENCY_KEY_REUSED` |
 | 422 | Schema / field validation failed | `VALIDATION_ERROR`, `INPUT_TOO_LONG`, `UNSUPPORTED_FILE_TYPE`, `FILE_TOO_LARGE` |
 | 429 | Rate limit exceeded (gateway) | `RATE_LIMITED` (+ `Retry-After`) |
 | 502 | Dependency failed after timeout + retries | `UPSTREAM_UNAVAILABLE`, `LLM_UNAVAILABLE`, `LLM_RATE_LIMITED`, `LLM_TIMEOUT`, `VECTOR_DB_UNAVAILABLE`, `BLOB_STORAGE_UNAVAILABLE` |
@@ -48,9 +48,9 @@ Malformed JSON, wrong content type or a missing required header -> `400 BAD_REQU
 | Endpoint group | Anonymous | CUSTOMER | ADMIN |
 |---|---|---|---|
 | `POST /auth/register`, `POST /auth/login`, `GET /health` | yes | yes | yes |
-| `/customers*`, `/accounts*`, `/transactions/*`, `GET /accounts/{id}/statement`, `GET /notifications` | 401 | **own data only** | **own data only** (no bypass) |
+| `/customers` (`POST`), `/customers/me`, `/accounts*`, `/transactions/*`, `GET /accounts/{id}/statement`, `GET /notifications` | 401 | **own data only** | **own data only** (no bypass) |
 | `POST /ai/chat`, `POST /ai/explain-transactions` | 401 | yes (explain: own accounts only) | yes (same restriction) |
-| `/documents*`, `POST /ai/ingest`, `GET /ai/audit-logs`, `GET /ai/stats` | 401 | **403 `FORBIDDEN_ROLE`** | yes |
+| `GET /customers`, `POST /customers/{id}/kyc`, `/documents*`, `POST /ai/ingest`, `GET /ai/audit-logs`, `GET /ai/stats` | 401 | **403 `FORBIDDEN_ROLE`** | yes |
 | `/internal/*`, `POST /auth/validate` | not routed (404) | not routed (404) | not routed (404) |
 
 ## 4. auth-service (:8001)
@@ -72,12 +72,17 @@ Gateway mapping: no `Authorization` header -> `401 UNAUTHORIZED`; not `Bearer <t
 
 ## 5. customer-service (:8002)
 
-Customer object: `{"customer_id": "uuid", "user_id": "uuid", "full_name": "Asha Rao", "date_of_birth": "1994-05-17", "phone": "+91 98765 43210", "address": "12 MG Road, Pune 411001", "kyc_status": "VERIFIED", "created_at": "..."}`.
+Customer object: `{"customer_id": "uuid", "user_id": "uuid", "full_name": "Asha Rao", "date_of_birth": "1994-05-17", "phone": "+91 98765 43210", "address": "12 MG Road, Pune 411001", "kyc_status": "PENDING", "created_at": "..."}`.
 
-**`POST /customers`** (any authenticated). Request: `{"full_name": "1-120 chars", "date_of_birth": "YYYY-MM-DD (past)", "phone": "7-20 chars", "address": "1-300 chars"}`. `user_id` comes from `X-User-Id`, never the body. `kyc_status` is set to `VERIFIED` (simulated KYC).
-`201`: Customer object. Errors: `409 PROFILE_ALREADY_EXISTS`, `422`, `401`.
+**`POST /customers`** (any authenticated). Request: `{"full_name": "1-120 chars", "date_of_birth": "YYYY-MM-DD (past)", "phone": "7-20 chars", "address": "1-300 chars"}`. `user_id` comes from `X-User-Id`, never the body. `kyc_status` starts as `PENDING` and awaits ADMIN verification (if previously `REJECTED`, resubmitting resets `kyc_status` to `PENDING`).
+`201`: Customer object. Errors: `409 PROFILE_ALREADY_EXISTS` (when already `PENDING` or `VERIFIED`), `422`, `401`.
 
 **`GET /customers/me`** -> `200` Customer object for `X-User-Id`; `404 CUSTOMER_NOT_FOUND` if none. There is deliberately no public lookup by another user's ID, so another customer's profile is unreachable.
+
+**`GET /customers?status=&limit=&offset=`** - **ADMIN only** -> `200 {"items": [Customer...], "total": n}` (newest first; optional `status` filter `PENDING|VERIFIED|REJECTED`). `403 FORBIDDEN_ROLE` for `CUSTOMER`.
+
+**`POST /customers/{customer_id}/kyc`** - **ADMIN only**. Request: `{"status": "VERIFIED" | "REJECTED"}`.
+`200`: updated Customer object. Errors: `403 FORBIDDEN_ROLE`, `404 CUSTOMER_NOT_FOUND`, `422`.
 
 **`GET /internal/customers/by-user/{user_id}`** - **internal** -> `200 {"customer_id", "user_id", "full_name", "kyc_status"}`; `404 CUSTOMER_NOT_FOUND`.
 
@@ -86,7 +91,7 @@ Customer object: `{"customer_id": "uuid", "user_id": "uuid", "full_name": "Asha 
 Account object: `{"account_id": "uuid", "account_number": "BK0010000001", "account_type": "SAVINGS", "balance": 0.00, "currency": "INR", "status": "ACTIVE", "created_at": "..."}`.
 
 **`POST /accounts`**. Request: `{"account_type": "SAVINGS" | "CURRENT"}`. Owner = `X-User-Id`. Calls customer-service internal lookup first.
-`201`: Account object with `balance: 0.00` and a generated `account_number` (B2). Errors: `409 CUSTOMER_PROFILE_REQUIRED` (no profile yet), `422`, `502 UPSTREAM_UNAVAILABLE`.
+`201`: Account object with `balance: 0.00` and a generated `account_number` (B2). Errors: `409 CUSTOMER_PROFILE_REQUIRED` (no profile yet), `409 KYC_NOT_VERIFIED` (profile exists with `PENDING` or `REJECTED`), `422`, `502 UPSTREAM_UNAVAILABLE`.
 
 **`GET /accounts`** -> `200 {"items": [Account...], "total": n}` - only accounts owned by `X-User-Id` (newest first).
 

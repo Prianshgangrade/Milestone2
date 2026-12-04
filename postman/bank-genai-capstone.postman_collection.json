@@ -86,6 +86,16 @@
       "type": "string"
     },
     {
+      "key": "customerIdA",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customerIdB",
+      "value": "",
+      "type": "string"
+    },
+    {
       "key": "accountIdA",
       "value": "",
       "type": "string"
@@ -685,12 +695,13 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"status is 201\", function () { pm.response.to.have.status(201); });",
-                  "pm.test(\"customer object, KYC verified, owner from token\", function () {",
+                  "pm.test(\"customer object, KYC pending, owner from token\", function () {",
                   "    const b = pm.response.json();",
                   "    pm.expect(b.full_name).to.eql(\"Asha Rao\");",
-                  "    pm.expect(b.kyc_status).to.eql(\"VERIFIED\");",
+                  "    pm.expect(b.kyc_status).to.eql(\"PENDING\");",
                   "    pm.expect(b.user_id).to.eql(pm.collectionVariables.get(\"userIdA\"));",
                   "    pm.expect(b.customer_id).to.match(/^[0-9a-f-]{36}$/);",
+                  "    pm.collectionVariables.set(\"customerIdA\", b.customer_id);",
                   "});"
                 ]
               }
@@ -747,12 +758,13 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"status is 201\", function () { pm.response.to.have.status(201); });",
-                  "pm.test(\"customer object, KYC verified, owner from token\", function () {",
+                  "pm.test(\"customer object, KYC pending, owner from token\", function () {",
                   "    const b = pm.response.json();",
                   "    pm.expect(b.full_name).to.eql(\"Bala Iyer\");",
-                  "    pm.expect(b.kyc_status).to.eql(\"VERIFIED\");",
+                  "    pm.expect(b.kyc_status).to.eql(\"PENDING\");",
                   "    pm.expect(b.user_id).to.eql(pm.collectionVariables.get(\"userIdB\"));",
                   "    pm.expect(b.customer_id).to.match(/^[0-9a-f-]{36}$/);",
+                  "    pm.collectionVariables.set(\"customerIdB\", b.customer_id);",
                   "});"
                 ]
               }
@@ -859,6 +871,288 @@
                   "    const b = pm.response.json();",
                   "    pm.expect(b.user_id).to.eql(pm.collectionVariables.get(\"userIdA\"));",
                   "    pm.expect(b.full_name).to.eql(\"Asha Rao\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Open account before KYC -> 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "accounts"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_type\": \"SAVINGS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"error.code is KYC_NOT_VERIFIED\", function () {",
+                  "    pm.expect(pm.response.json().error.code).to.eql(\"KYC_NOT_VERIFIED\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Customers as CUSTOMER -> 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/customers?status=PENDING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PENDING"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"error.code is FORBIDDEN_ROLE\", function () {",
+                  "    pm.expect(pm.response.json().error.code).to.eql(\"FORBIDDEN_ROLE\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Pending KYC Queue (ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/customers?status=PENDING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PENDING"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"pending queue contains items\", function () {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.items).to.be.an(\"array\");",
+                  "    pm.expect(b.total).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify Customer A KYC (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/customers/{{customerIdA}}/kyc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers",
+                "{{customerIdA}}",
+                "kyc"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"VERIFIED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Customer A KYC verified\", function () {",
+                  "    pm.expect(pm.response.json().kyc_status).to.eql(\"VERIFIED\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify Customer B KYC (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/customers/{{customerIdB}}/kyc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers",
+                "{{customerIdB}}",
+                "kyc"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"VERIFIED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Customer B KYC verified\", function () {",
+                  "    pm.expect(pm.response.json().kyc_status).to.eql(\"VERIFIED\");",
                   "});"
                 ]
               }

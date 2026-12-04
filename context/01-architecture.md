@@ -67,7 +67,8 @@ The gateway is the only entry point. It (a) assigns/validates `X-Correlation-ID`
 |---|---|---|---|---|
 | `GET /health` | public | - | gateway itself | - |
 | `POST /auth/register`, `POST /auth/login` | public | - | auth-service | `GATEWAY_PROXY_TIMEOUT_SECONDS` |
-| `* /customers`, `GET /customers/me` | JWT | any | customer-service | same |
+| `* /customers` (`POST` any JWT, `GET` **ADMIN**), `GET /customers/me` | JWT | `POST`/`me`: any; `GET /customers`: **ADMIN** | customer-service | same |
+| `POST /customers/{id}/kyc` | JWT | **ADMIN** | customer-service | same |
 | `GET /accounts/{id}/statement` | JWT | any | **transaction-service** (matched before `/accounts`) | same |
 | `* /accounts`, `GET /accounts/{id}` | JWT | any | account-service | same |
 | `POST /transactions/*` | JWT | any | transaction-service | same |
@@ -189,4 +190,4 @@ Every service exposes `GET /health`. Container health checks use the runtime alr
 
 ## 10. Known limits (state them honestly in the viva)
 
-Event publish is not transactional with the DB commit (no outbox). KYC is simulated: `kyc_status` is set to `VERIFIED` when a profile is created. Policy limits in the sample documents (daily limits, minimum balance, fees) are **not enforced by banking code** - the AI only explains them. Service-to-service trust relies on network isolation plus gateway header stripping (production: mTLS or signed service tokens). One Postgres per service means no cross-service transactions; consistency is achieved by idempotent commands and write-ahead records.
+Event publish is not transactional with the DB commit (no outbox). KYC starts `PENDING` on profile creation and requires **ADMIN** approval (`VERIFIED`) before opening an account (no document-vision upload). Policy limits in the sample documents (daily limits, minimum balance, fees) are **not enforced by banking code** - the AI only explains them. Service-to-service trust relies on network isolation plus gateway header stripping (production: mTLS or signed service tokens). One Postgres per service means no cross-service transactions; consistency is achieved by idempotent commands and write-ahead records.

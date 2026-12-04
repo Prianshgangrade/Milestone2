@@ -37,6 +37,13 @@ def test_open_account_requires_customer_profile(client, customer_service):
     assert customer_service.paths == [f"/internal/customers/by-user/{uid}"]
 
 
+def test_open_account_requires_verified_kyc(client, customer_service):
+    customer_service.kyc_status = "PENDING"
+    r = client.post("/accounts", json={"account_type": "SAVINGS"}, headers=user_headers())
+    assert r.status_code == 409
+    assert r.json()["error"]["code"] == "KYC_NOT_VERIFIED"
+
+
 def test_open_account_created_with_zero_balance(client, customer_service):
     r = client.post("/accounts", json={"account_type": "CURRENT"}, headers=user_headers())
     assert r.status_code == 201

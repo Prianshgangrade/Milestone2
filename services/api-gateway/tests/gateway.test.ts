@@ -134,12 +134,13 @@ describe("api-gateway", () => {
   });
 
   it("CUSTOMER gets 403 FORBIDDEN_ROLE on ADMIN routes", async () => {
-    for (const [method, path] of [["get", "/documents"], ["post", "/ai/ingest"]] as const) {
+    const before = seen.document.length + seen.ai.length + seen.customer.length;
+    for (const [method, path] of [["get", "/documents"], ["post", "/ai/ingest"], ["get", "/customers"], ["post", "/customers/123/kyc"]] as const) {
       const res = await request(app)[method](path).set("Authorization", "Bearer cust-token");
       expect(res.status).toBe(403);
       expect(res.body.error.code).toBe("FORBIDDEN_ROLE");
     }
-    expect(seen.document.length + seen.ai.length).toBe(0);
+    expect(seen.document.length + seen.ai.length + seen.customer.length).toBe(before);
   });
 
   it("/internal/* and POST /auth/validate are never routed", async () => {

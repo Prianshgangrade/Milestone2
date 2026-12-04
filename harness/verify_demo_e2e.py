@@ -145,6 +145,7 @@ class Demo:
     def c2_onboarding(self):
         r = self.call("GET", "/customers/me", "noauth")
         self.expect(r, 401, "protected route without token")
+        admin = self.admin()
         for who in ("a", "b"):
             email = f"e2e.{who}.{RUN}@example.com"
             self.expect(self.call("POST", "/auth/register", f"reg-{who}", json={"email": email, "password": PASSWORD}),
@@ -153,7 +154,20 @@ class Demo:
                               200, f"login {who}")["access_token"]
             profile = {"full_name": f"E2E {who.upper()}", "date_of_birth": "1990-01-15",
                        "phone": "+91 90000 00000", "address": "1 Test Street, Pune 411001"}
-            self.expect(self.call("POST", "/customers", f"profile-{who}", tok, json=profile), 201, f"create profile {who}")
+            cust = self.expect(self.call("POST", "/customers", f"profile-{who}", tok, json=profile),
+                               201, f"create profile {who}")
+            need(cust.get("kyc_status") == "PENDING", f"profile {who}: expected PENDING KYC, got {cust.get('kyc_status')}")
+            self.expect(self.call("POST", "/accounts", f"open-{who}-unverified", tok, json={"account_type": "SAVINGS"}),
+                        409, f"open account before KYC {who}", "KYC_NOT_VERIFIED")
+            self.expect(self.call("GET", "/customers", f"cust-list-denied-{who}", tok),
+                        403, f"customer list denied for {who}", "FORBIDDEN_ROLE")
+            verified = self.expect(
+                self.call("POST", f"/customers/{cust['customer_id']}/kyc", f"kyc-approve-{who}",
+                          admin, json={"status": "VERIFIED"}),
+                200, f"admin approve kyc {who}",
+            )
+            need(verified.get("kyc_status") == "VERIFIED",
+                 f"profile {who}: expected VERIFIED KYC, got {verified.get('kyc_status')}")
             acc = self.expect(self.call("POST", "/accounts", f"open-{who}", tok, json={"account_type": "SAVINGS"}),
                               201, f"open account {who}")
             need(acc.get("account_number") and Decimal(str(acc["balance"])) == 0, f"account {who}: number missing or balance != 0")

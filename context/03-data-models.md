@@ -39,8 +39,8 @@ CREATE TABLE customers (
     date_of_birth  DATE         NOT NULL,                  -- "must be in the past" is validated by the API (422)
     phone          VARCHAR(20)  NOT NULL,
     address        TEXT         NOT NULL,
-    kyc_status     VARCHAR(10)  NOT NULL DEFAULT 'VERIFIED'
-                   CHECK (kyc_status IN ('PENDING', 'VERIFIED', 'REJECTED')),   -- KYC is simulated
+    kyc_status     VARCHAR(10)  NOT NULL DEFAULT 'PENDING'
+                   CHECK (kyc_status IN ('PENDING', 'VERIFIED', 'REJECTED')),   -- admin-in-the-loop verification
     created_at     TIMESTAMPTZ  NOT NULL DEFAULT now(),
     updated_at     TIMESTAMPTZ  NOT NULL DEFAULT now()
 );

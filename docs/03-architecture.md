@@ -61,7 +61,8 @@ The request pipeline in `app.ts` runs in this order: correlation ID, CORS, `/hea
 | Route | Auth | Upstream |
 |---|---|---|
 | `POST /auth/register`, `POST /auth/login` | public | auth-service |
-| `* /customers`, `GET /customers/me` | JWT | customer-service |
+| `POST /customers`, `GET /customers/me` | JWT | customer-service |
+| `GET /customers`, `POST /customers/{id}/kyc` | JWT, **ADMIN** | customer-service |
 | `GET /accounts/{id}/statement` | JWT | **transaction-service** (matched before `/accounts`) |
 | `* /accounts`, `GET /accounts/{id}` | JWT | account-service |
 | `POST /transactions/*` | JWT | transaction-service |
@@ -186,7 +187,7 @@ Demo: send a transfer with a chosen ID, then `docker compose logs | grep <id>` s
 
 - **No transactional outbox.** An event publish can be lost if the broker is down at commit time. The failure is logged with the correlation ID.
 - **Own-account transfers.** For a transfer between a user's own two accounts, `UNIQUE(event_id, user_id)` keeps only the `TRANSFER_SENT` notification.
-- **Simulated KYC and unenforced limits.** KYC is simulated (`VERIFIED` on profile creation). Policy limits in the documents are explained by the AI but not enforced by banking code. A debit on a `CLOSED` account would report `INSUFFICIENT_FUNDS`, but no endpoint can close an account.
+- **Admin-in-the-loop KYC and unenforced limits.** Customer profiles start with `kyc_status = 'PENDING'` and must be verified (`VERIFIED`) by an `ADMIN` via `POST /customers/{id}/kyc` before opening an account (no document-vision upload). Policy limits in the documents are explained by the AI but not enforced by banking code. A debit on a `CLOSED` account would report `INSUFFICIENT_FUNDS`, but no endpoint can close an account.
 - **Service-to-service trust.** Trust relies on network isolation plus gateway header stripping. In production this should be mTLS or signed service tokens.
 - **Gateway limits.** The rate limiter fails open when Redis is down. The client IP is the socket address (`X-Forwarded-For` is ignored because the gateway is the edge). The proxy timeout covers time to response headers, not body streaming.
 - **Ingestion.** It is synchronous (`GATEWAY_INGEST_TIMEOUT_SECONDS`) and downloads every blob to compare hashes.

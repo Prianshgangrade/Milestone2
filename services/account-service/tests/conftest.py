@@ -48,9 +48,10 @@ def client():
 
 @pytest.fixture
 def customer_service(monkeypatch):
-    """Fake customer-service: set .status (default 200); .paths records requested paths."""
+    """Fake customer-service: set .status (default 200) and .kyc_status (default VERIFIED)."""
     class Fake:
         status = 200
+        kyc_status = "VERIFIED"
         paths: list[str] = []
 
     fake = Fake()
@@ -60,7 +61,7 @@ def customer_service(monkeypatch):
         fake.paths.append(req.url.path)
         if fake.status == 200:
             return httpx.Response(200, json={"customer_id": str(uuid.uuid4()), "user_id": req.url.path.rsplit("/", 1)[1],
-                                             "full_name": "Test", "kyc_status": "VERIFIED"})
+                                             "full_name": "Test", "kyc_status": fake.kyc_status})
         return httpx.Response(fake.status, json={"error": {"code": "CUSTOMER_NOT_FOUND", "message": "x",
                                                            "correlation_id": "x"}})
 
