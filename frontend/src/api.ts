@@ -1,5 +1,9 @@
 // Thin fetch wrapper: every call goes through api-gateway only.
-export const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/+$/, '');
+// Default: the gateway on the same host the UI was loaded from (works for localhost and a
+// remote server IP alike). Set VITE_API_BASE_URL at build time to override.
+export const API_BASE = (
+  import.meta.env.VITE_API_BASE_URL || `${window.location.protocol}//${window.location.hostname}:8000`
+).replace(/\/+$/, '');
 
 // crypto.randomUUID() exists only in secure contexts (HTTPS / localhost). When the UI is
 // opened over plain http://<server-ip>, fall back to a v4 UUID built from getRandomValues,
