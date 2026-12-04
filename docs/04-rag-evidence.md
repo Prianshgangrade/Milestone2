@@ -42,10 +42,14 @@ Measured per-case results from `eval/experiment_results.csv` under recommended `
 | `EV-07` | Unanswerable | Bank's share price today | **`0` chat tok** / `170 ms` | **`0` chat tok** / `94 ms` | `PASSED` — canonical `NOT_FOUND`, `sources: []` |
 | `EV-08` | Unanswerable | Safe deposit lockers & annual rent | **`0` chat tok** / `163 ms` | **`0` chat tok** / `138 ms` | `PASSED` — canonical `NOT_FOUND`, `sources: []` |
 
-## 4. Live Screenshot & Endpoint Verification Checklist
+## 4. Captured Screenshots & Live Verification Evidence
 
-Capture these views from the running stack (or Web UI `http://localhost:5173` **Admin** tab & Qdrant `http://localhost:6333/dashboard`) for D6 presentation:
-1. Azure Blob container `bank-policies` (`GET /documents` or Admin panel listing docs `01..05`).
-2. `POST /ai/ingest` output showing `points_count: 15`, followed by a second run showing `status: UNCHANGED` and `0` duplicates.
-3. Qdrant dashboard collection `bank_policy_chunks` chunk count & 7 payload fields.
-4. AI Assistant Q&A showing cited sources (`06-fixed-deposit-policy.txt` for Step 14) and zero-source safe `"I could not find this in the bank's documents"` response (Step 15).
+Live UI and Docker screenshots from the running stack (`gpt-6-luna` + `text-embedding-3-small`, Azure Blob `bank-policies`) are stored in [`docs/screenshots of app/`](screenshots%20of%20app/):
+
+- [`docker.PNG`](screenshots%20of%20app/docker.PNG): All 18 containers built cleanly and `Healthy` via `docker compose`.
+- [`admin dashboard with srervicecs and kyc approval.PNG`](screenshots%20of%20app/admin%20dashboard%20with%20srervicecs%20and%20kyc%20approval.PNG): Admin KYC Verification Queue (`PENDING` customer approval) + GenAI Telemetry (`261` requests, `Avg Tokens / Answer: 2474`, `Qdrant Vectors: 17`).
+- [`amindashboard and services2.PNG`](screenshots%20of%20app/amindashboard%20and%20services2.PNG): Azure Blob Policy Store (`bank-policies` docs `01..05`), Qdrant `bank_policy_chunks` chunk distribution (`3` chunks each for `01..05` = `15`, `2` chunks for `06` = `17`), and live PII-free Audit Log entry (`CID: d0f0163b-b758-4d40-bbd8-591fcf86b9ed`).
+- [`ai assitant.PNG`](screenshots%20of%20app/ai%20assitant.PNG): Grounded RAG Q&A citing `06-fixed-deposit-policy.txt p.2` (`0.654`), `Confidence: 100%`, `Tokens: 2859 (2770 in / 89 out)`, and disclaimer.
+- [`cleint_page.PNG`](screenshots%20of%20app/cleint_page.PNG), [`login.PNG`](screenshots%20of%20app/login.PNG), [`admin login.PNG`](screenshots%20of%20app/admin%20login.PNG): Customer onboarding stepper (`KYC VERIFIED`), account card & Move Money workspace, and Customer/Admin sign-in screens.
+
+> **Live demo reminder:** Because `06-fixed-deposit-policy.txt` (`2` chunks) is currently indexed in the screenshot above, delete `06-fixed-deposit-policy.txt` and click **Run Ingest** before demo step 13 so uploading it live demonstrates fresh ingestion from `15` -> `17` chunks.
