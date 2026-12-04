@@ -1,0 +1,10 @@
+id: model_only_v1
+version: 1
+task: experiment_model_only
+description: Experiment E5 only (RAG vs model-only). Asks the chat model the eval questions without retrieval. Never used by the service.
+response_format: text
+model_params: {temperature: 0.2, top_p: 1.0, max_output_tokens: 500}
+system: |-
+  You are a helpful assistant for a retail bank called Kestrel Bank. Answer the customer's question.
+user: |-
+  Question: {{question}}

@@ -1,0 +1,83 @@
+<<PAGE 1>>
+KESTREL BANK LIMITED
+FEES AND CHARGES SCHEDULE - ACCOUNTS, CARDS, TRANSFERS AND LOANS
+Document reference: KB-FEES | Version 4.1 | Effective from 1 January 2026
+Kestrel Bank is a fictional bank. This document was written for training purposes only.
+
+SECTION 1. GENERAL RULES
+
+1.1 All charges in this schedule are shown before GST. GST at 18% is added to every charge unless the schedule says otherwise.
+
+1.2 Charges are debited directly from the customer's account. The Bank gives 30 days' notice before it increases any charge.
+
+1.3 A customer who believes a charge was applied wrongly can raise a query in the mobile app or with customer care. A confirmed wrong charge is refunded within 7 working days.
+
+SECTION 2. ACCOUNT SERVICES
+
+2.1 Non-maintenance charge (average monthly balance shortfall): INR 300 per month for Everyday Savings and INR 750 per month for Premier Savings.
+
+2.2 Branch cash transactions: 4 free per month per account (deposits and withdrawals together). Each additional branch cash transaction costs INR 150.
+
+2.3 Duplicate account statement on paper: INR 100 per statement. Statements sent by email are free.
+
+2.4 Cheque book: the first 25 leaves in every financial year are free; after that INR 3 per leaf.
+
+2.5 Stop-payment instruction on a cheque: INR 100 per instruction.
+
+2.6 Cheque issued by the customer and returned because of insufficient funds: INR 400 per cheque.
+
+2.7 SMS alerts: INR 15 per quarter.
+
+2.8 Account closure: no charge if the account is closed within 14 days of opening or after 12 months. INR 500 if closed between day 15 and the end of month 12.
+
+SECTION 3. DEBIT CARD AND ATM CHARGES
+
+3.1 Free ATM transactions each month. At Kestrel Bank ATMs: 5 free transactions for Everyday Savings and unlimited free transactions for Premier Savings. At other banks' ATMs: 3 free transactions in the six metro cities (Mumbai, Delhi, Chennai, Kolkata, Bengaluru and Hyderabad) and 5 free transactions in all other locations, for both products.
+
+3.2 Charges after the free limit. INR 21 per cash withdrawal and INR 8.50 per non-financial transaction such as a balance enquiry or mini statement.
+
+3.3 Debit card annual fee: INR 250 for the Classic card and INR 500 for the Platinum card.
+
+3.4 Card replacement for a lost, stolen or damaged card: INR 300. PIN regeneration: INR 50.
+
+<<PAGE 2>>
+SECTION 4. OVERSEAS CARD USE
+
+4.1 Foreign currency markup. A markup of 3.5% of the transaction amount is charged on every debit card or credit card transaction made in a foreign currency, whether at an overseas merchant, at an overseas ATM or on an international website. GST at 18% is charged on the markup amount.
+
+4.2 Overseas ATM charges. A cash withdrawal at an ATM outside India costs INR 250 per withdrawal, in addition to the 3.5% markup. A balance enquiry at an overseas ATM costs INR 25 per enquiry.
+
+4.3 Exchange rate. The transaction is converted at the card network's rate on the settlement date. The Bank adds nothing to that rate except the markup in 4.1.
+
+4.4 International usage. Overseas and international online usage must be switched on in the mobile app under Card Controls. Switching it on or off is free.
+
+4.5 Worked example. A purchase of USD 100 that converts to INR 8,400 carries a markup of INR 294 (3.5%) and GST of INR 52.92 (18% of the markup).
+
+SECTION 5. FUND TRANSFER CHARGES
+
+5.1 UPI: free for all customers.
+
+5.2 NEFT. Online (mobile app or net banking): free. At a branch: up to INR 10,000: INR 2.50; above INR 10,000 and up to INR 100,000: INR 5; above INR 100,000 and up to INR 200,000: INR 15; above INR 200,000: INR 25.
+
+5.3 RTGS. The minimum RTGS transfer is INR 200,000. Online: INR 20 for INR 200,000 up to INR 500,000, and INR 45 above INR 500,000. At a branch: INR 30 for INR 200,000 up to INR 500,000, and INR 55 above INR 500,000.
+
+5.4 IMPS (mobile app or net banking only; maximum INR 500,000 per transaction). Up to INR 25,000: INR 3; above INR 25,000 and up to INR 100,000: INR 6; above INR 100,000 and up to INR 500,000: INR 12.
+
+5.5 All transfer charges are per transaction and are debited from the sending account at the time of the transfer.
+
+<<PAGE 3>>
+SECTION 6. LOAN CHARGES AND LATE FEES
+
+6.1 Personal Loan processing fee: 2% of the sanctioned amount, with a minimum of INR 1,500.
+
+6.2 Home Loan processing fee: 0.50% of the sanctioned amount, with a maximum of INR 15,000.
+
+6.3 Part-prepayment and foreclosure. Personal Loan: 4% of the amount prepaid, and prepayment is not allowed before 12 EMIs have been paid. Home Loan on a floating rate: no charge.
+
+6.4 Late payment charge on a loan EMI. 2% per month on the overdue EMI amount, with a minimum of INR 500 per month. The charge is simple and is never compounded. An EMI overdue by more than 30 days is also reported to the credit bureaus.
+
+6.5 Credit card late payment fee, based on the total amount due. Up to INR 500: no fee. INR 501 to INR 5,000: INR 400. INR 5,001 to INR 10,000: INR 750. Above INR 10,000: INR 950. The minimum amount due each month is 5% of the total amount due.
+
+SECTION 7. REVISION HISTORY
+
+7.1 Version 4.1 replaced version 4.0 on 1 January 2026. The overseas ATM balance enquiry charge and the SMS alert charge were introduced in this version. All other charges are unchanged from version 4.0.

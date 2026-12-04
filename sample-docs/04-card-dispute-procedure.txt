@@ -1,0 +1,64 @@
+<<PAGE 1>>
+KESTREL BANK LIMITED
+CARD DISPUTE AND CHARGEBACK PROCEDURE
+Document reference: KB-CARD-DISPUTE | Version 3.0 | Effective from 1 January 2026
+Kestrel Bank is a fictional bank. This document was written for training purposes only.
+
+SECTION 1. SCOPE
+
+1.1 This procedure applies to every Kestrel Bank debit card and credit card. It explains how a cardholder disputes a transaction, when the cardholder is not liable for a loss, and how the Bank recovers money through the card network (a "chargeback").
+
+1.2 Reasons for a dispute. A cardholder can dispute a transaction that is (a) unauthorised, meaning the cardholder did not make or approve it, (b) charged twice, (c) charged for a wrong amount, (d) paid for but never delivered, (e) a subscription charged after cancellation, or (f) an ATM withdrawal where cash was not dispensed.
+
+SECTION 2. FILING A DISPUTE
+
+2.1 Filing window. A cardholder must file a dispute within 60 calendar days from the date of the statement on which the disputed transaction first appears. For a debit card the statement is the account statement. Unauthorised transactions have a shorter reporting deadline for zero liability, described in Section 3.
+
+2.2 How to file. A dispute can be filed (a) in the mobile app under Cards, then Raise a dispute, (b) by calling customer care on 1800-000-1234, which is open 24 hours a day, (c) at any branch, or (d) by email to disputes@kestrelbank.example.
+
+2.3 Block the card first. If the card is lost or fraud is suspected, the cardholder should block the card immediately in the mobile app or by calling customer care. A blocked card cannot be used again and a replacement is issued.
+
+2.4 Dispute ID. The Bank gives every dispute a Dispute ID in the format DSP-YYYY-NNNNNN within 1 working day of registration. The cardholder should quote the Dispute ID in every later contact.
+
+<<PAGE 2>>
+SECTION 3. ZERO LIABILITY AND LIMITED LIABILITY FOR UNAUTHORISED TRANSACTIONS
+
+3.1 Zero liability. The cardholder has zero liability for an unauthorised transaction in each of the following cases. (a) The fraud or deficiency is on the part of the Bank, regardless of when the cardholder reports it. (b) The problem lies somewhere else in the system, neither the Bank nor the cardholder is at fault, and the cardholder reports the unauthorised transaction to the Bank within 3 working days of receiving the Bank's transaction alert.
+
+3.2 Limited liability. If the cardholder reports an unauthorised transaction between 4 and 7 working days after receiving the Bank's alert, the cardholder's liability is limited to the transaction value or INR 10,000, whichever is lower.
+
+3.3 Late reporting. If the cardholder reports after 7 working days, liability is decided case by case under the Bank's Board-approved customer protection policy.
+
+3.4 Customer negligence. If the loss happened because the cardholder shared a PIN, OTP, card details or password, the cardholder bears the entire loss until the transaction is reported to the Bank. After the report is made, the Bank bears any further loss.
+
+3.5 Counting working days. The day on which the alert is sent is not counted. Sundays and bank holidays are not working days.
+
+SECTION 4. PROVISIONAL CREDIT
+
+4.1 Provisional credit. For an unauthorised or duplicate transaction, the Bank credits the disputed amount to the cardholder's account within 10 working days of the dispute being registered, while the investigation continues. The credit is value-dated to the date of the original debit, so the cardholder does not lose interest.
+
+4.2 Investigation time. The Bank completes the investigation within 45 calendar days of registration. For a cross-border transaction the limit is 90 calendar days.
+
+4.3 If the dispute is rejected. If the investigation finds the transaction was valid, the Bank reverses the provisional credit after giving the cardholder 7 days' written notice and an explanation.
+
+<<PAGE 3>>
+SECTION 5. CHARGEBACK STEPS
+
+5.1 The Bank follows these steps for every dispute that qualifies for a chargeback.
+Step 1. The cardholder blocks the card if it is lost or fraud is suspected.
+Step 2. The cardholder registers the dispute and receives a Dispute ID.
+Step 3. The cardholder submits supporting documents: a copy of the statement, any correspondence with the merchant, and proof of cancellation or return where relevant. For an unauthorised transaction above INR 100,000, the cardholder must also submit the acknowledgement of a police or cyber-crime complaint within 7 days.
+Step 4. The Bank checks the dispute: whether the transaction was authenticated with a PIN or OTP, the merchant's details, and whether it is a duplicate.
+Step 5. The Bank gives provisional credit within 10 working days where Section 4 applies.
+Step 6. The Bank raises the chargeback with the card network within 30 calendar days of registering a complete dispute.
+Step 7. The merchant has 30 calendar days to accept the chargeback or to challenge it with evidence (a "representment").
+Step 8. If the merchant challenges, the Bank reviews the evidence and may take the case to pre-arbitration or arbitration with the card network. The cardholder is updated by SMS and email at every stage.
+Step 9. The Bank sends the final decision in writing within 45 calendar days of registration.
+
+SECTION 6. FAILED ATM TRANSACTIONS AND EXCLUSIONS
+
+6.1 Failed ATM withdrawal. If cash is not dispensed but the account is debited, the Bank reverses the amount automatically within 5 working days. For each day of delay beyond 5 working days, the Bank pays INR 100 compensation, credited automatically.
+
+6.2 Exclusions. The Bank will not accept a dispute (a) filed after the 60-day window in Section 2.1, (b) for a transaction that the cardholder authenticated with the correct PIN or OTP, unless phishing or fraud is proved, or (c) about the quality of goods or services where the cardholder has not first tried to resolve the matter with the merchant.
+
+6.3 Escalation. If the Bank has not resolved the dispute within 45 calendar days, the cardholder can write to the Nodal Officer at nodal@kestrelbank.example. If the reply is not satisfactory within 30 days, the cardholder can approach the Banking Ombudsman.

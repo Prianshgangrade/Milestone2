@@ -1,0 +1,69 @@
+<<PAGE 1>>
+KESTREL BANK LIMITED
+SAVINGS ACCOUNT TERMS AND CONDITIONS
+Document reference: KB-SAV-TERMS | Version 3.2 | Effective from 1 January 2026
+Kestrel Bank is a fictional bank. This document was written for training purposes only.
+
+SECTION 1. SCOPE AND PRODUCTS
+
+1.1 These terms apply to every Kestrel Everyday Savings Account and Kestrel Premier Savings Account (together, "Savings Accounts") opened by an individual customer with Kestrel Bank Limited (the "Bank"). By opening or operating a Savings Account, the customer agrees to these terms, to the Fees and Charges Schedule (KB-FEES) and to the Privacy and Data Policy (KB-PRIV).
+
+1.2 Who can open an account. Any resident individual aged 18 years or above can open a Savings Account in a single name or jointly with one other person, so a Savings Account has at most two holders. Accounts for minors are offered under a separate Junior Savings product that is not covered by this document.
+
+SECTION 2. OPENING DEPOSIT AND MINIMUM BALANCE
+
+2.1 Minimum opening deposit. The minimum amount needed to open the account is INR 1,000 for Everyday Savings and INR 25,000 for Premier Savings.
+
+2.2 Minimum Average Monthly Balance (MAB). The customer must maintain a Minimum Average Monthly Balance of INR 10,000 in an Everyday Savings Account and INR 50,000 in a Premier Savings Account. MAB is the sum of the end-of-day balances for every day of the calendar month divided by the number of days in that month.
+
+2.3 Non-maintenance charge. If the MAB for a month is below the required level, the Bank charges INR 300 for that month on an Everyday Savings Account and INR 750 for that month on a Premier Savings Account, plus GST. The charge is debited on the first working day of the following month and is limited to the available balance, so it never creates an overdraft.
+
+2.4 Waivers. The non-maintenance charge is not applied (a) during the first three months after the account is opened, (b) in any month in which the account receives a salary credit of at least INR 25,000, and (c) to account holders aged 60 years or above.
+
+2.5 No overdraft. A Savings Account cannot be overdrawn. Any debit that would take the balance below zero is declined.
+
+<<PAGE 2>>
+SECTION 3. INTEREST
+
+3.1 How interest is calculated and paid. Interest is calculated every day on the closing balance of the day and is credited to the account every quarter, on the last working day of March, June, September and December.
+
+3.2 Interest tiers. An Everyday Savings Account earns interest in three bands. Each rate applies only to the part of the balance that falls inside that band. (a) Balance up to INR 100,000: 2.75% per year. (b) Balance above INR 100,000 and up to INR 1,000,000: 3.50% per year. (c) Balance above INR 1,000,000: 4.00% per year.
+
+3.3 Premier Savings bonus. A Premier Savings Account earns an additional 0.25% per year over the Everyday Savings rate in every band.
+
+3.4 Worked example. An Everyday Savings customer who keeps a steady balance of INR 150,000 earns 2.75% per year on the first INR 100,000 and 3.50% per year on the remaining INR 50,000.
+
+3.5 Tax. Tax is deducted at source on interest where the law requires it. The customer can submit the prescribed declaration form to the branch if no tax is due.
+
+SECTION 4. WITHDRAWAL AND TRANSFER LIMITS
+
+4.1 ATM cash withdrawal limit. The daily limit is INR 25,000 for Everyday Savings and INR 75,000 for Premier Savings.
+
+4.2 Branch counter cash withdrawal. A customer can withdraw up to INR 50,000 per day at a branch counter on showing a valid identity document. Withdrawals above INR 50,000 in one day need 24 hours' prior notice to the branch.
+
+4.3 Online and mobile transfers. The combined daily limit for NEFT, IMPS and UPI transfers is INR 200,000 for Everyday Savings and INR 500,000 for Premier Savings.
+
+4.4 Changing limits. A customer can lower any limit at any time in the mobile app. The Bank may temporarily reduce a limit if it suspects fraud and will inform the customer by SMS and email.
+
+4.5 No overdraft or credit. Withdrawals and transfers can never exceed the available balance of the account.
+
+<<PAGE 3>>
+SECTION 5. KYC (KNOW YOUR CUSTOMER) RULES
+
+5.1 Full KYC documents. Before an account is activated, the customer must provide all of the following. (a) One proof of identity: national ID card (12-digit number), passport, driving licence or voter ID card. (b) One proof of address: passport, driving licence, national ID card showing the current address, a registered rental agreement, or a utility bill not older than three months. (c) PAN card (permanent account number), or Form 60 if the customer does not have a PAN. (d) Two recent passport-size photographs. (e) A signed account opening form.
+
+5.2 Limited-KYC accounts. A customer who cannot provide every document in 5.1 can open a limited-KYC account. It is valid for 12 months, can hold at most INR 50,000 at any time, can receive credits of at most INR 100,000 in a year, and allows withdrawals and transfers of at most INR 10,000 in a month. The customer must complete full KYC within 12 months, otherwise all debits are frozen.
+
+5.3 Periodic re-KYC. The Bank refreshes KYC every 10 years for low-risk customers, every 8 years for medium-risk customers and every 2 years for high-risk customers. The Bank reminds the customer by SMS and email 60 days before the due date.
+
+SECTION 6. DORMANCY AND CLOSURE
+
+6.1 Inoperative and dormant accounts. An account with no customer-initiated transaction for 12 months is marked inoperative. After 24 months without a customer-initiated transaction it becomes dormant. Interest credits and charges are not customer-initiated transactions.
+
+6.2 Reactivation. To reactivate an inoperative or dormant account the customer must submit a written request and refresh KYC at a branch or by video KYC.
+
+6.3 Closure. A customer can close a Savings Account by written request or in the mobile app. There is no closure charge if the account is closed within 14 days of opening or after 12 months. A closure charge of INR 500 applies if the account is closed between day 15 and the end of month 12.
+
+SECTION 7. CHANGES TO THESE TERMS
+
+7.1 The Bank may change these terms by giving the customer 30 days' notice by SMS, email and on its website. A customer who does not accept a change may close the account without a closure charge during the notice period.

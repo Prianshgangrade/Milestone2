@@ -1,0 +1,46 @@
+{
+  "project": "bank-genai-capstone",
+  "updated": "2026-12-04",
+  "features": [
+    {"id": "B1", "service": "auth-service", "description": "Register (201) and login return a JWT; a protected endpoint returns 401 without a token and 200 with a valid token", "passes": true},
+    {"id": "B2", "service": "account-service", "description": "Customer creates a profile (customer-service) and opens a SAVINGS or CURRENT account; account_number is generated and initial balance is 0.00", "passes": true},
+    {"id": "B3", "service": "transaction-service", "description": "Deposit and withdraw update the balance; withdrawal above balance is rejected with 409 INSUFFICIENT_FUNDS and a clear message", "passes": true},
+    {"id": "B4", "service": "transaction-service", "description": "Transfer changes both balances atomically; repeating the same requestId returns 200 idempotent_replay=true and never double-debits", "passes": true},
+    {"id": "B5", "service": "transaction-service", "description": "Statement with from/to date filter returns transactions newest first with correct running_balance", "passes": true},
+    {"id": "B6", "service": "notification-service", "description": "transfer.completed event creates TRANSFER_SENT and TRANSFER_RECEIVED notifications asynchronously; the transfer API never waits for it", "passes": true},
+    {"id": "B7", "service": "account-service", "description": "A customer reading another customer's account or statement gets 403 FORBIDDEN_RESOURCE (unknown id -> 404)", "passes": true},
+
+    {"id": "RAG-01", "service": "document-service", "description": "ADMIN uploads/lists/downloads/deletes documents in Azure Blob container bank-policies; CUSTOMER gets 403 FORBIDDEN_ROLE", "passes": true},
+    {"id": "RAG-02", "service": "ai-assistant-service", "description": "POST /ai/ingest reads blobs via document-service, extracts text with pages, token-chunks with overlap and stores the 7 payload metadata fields", "passes": true},
+    {"id": "RAG-03", "service": "ai-assistant-service", "description": "Chunks are embedded with the Azure OpenAI embedding deployment (dimension checked) and upserted into Qdrant with deterministic UUIDv5 point ids", "passes": true},
+    {"id": "RAG-04", "service": "ai-assistant-service", "description": "Re-ingestion does not duplicate chunks: second run is all UNCHANGED with identical points_count; changed blob UPDATED, missing blob REMOVED", "passes": true},
+    {"id": "RAG-05", "service": "ai-assistant-service", "description": "POST /ai/chat embeds the masked question, retrieves top-k above SIMILARITY_THRESHOLD and returns a grounded answer citing document name and page", "passes": true},
+    {"id": "RAG-06", "service": "ai-assistant-service", "description": "No chunk above the threshold returns the canonical NOT_FOUND answer with sources [] and no chat call (usage 0)", "passes": true},
+
+    {"id": "LLM-01", "service": "ai-assistant-service", "description": "Token logging: one llm_usage log line per Azure call; usage returned in the response and stored in the audit row", "passes": true},
+    {"id": "LLM-02", "service": "ai-assistant-service", "description": "Input limit: question longer than MAX_INPUT_CHARS is rejected with 422 INPUT_TOO_LONG (never truncated), audit INPUT_REJECTED", "passes": true},
+    {"id": "LLM-03", "service": "ai-assistant-service", "description": "TEMPERATURE, TOP_P, MAX_OUTPUT_TOKENS (and TX_EXPLAIN_*) are configurable via env and override template model_params", "passes": true},
+    {"id": "LLM-04", "service": "ai-assistant-service", "description": "GET /ai/stats reports token totals and cost_per_1000_questions from audit rows and COST_PER_1K_* prices", "passes": true},
+    {"id": "LLM-05", "service": "ai-assistant-service", "description": "Versioned prompt templates in prompts/ (rag_v1_plain, rag_v2_structured, rag_v3_fewshot with few-shot, tx_explain_v1) loaded from PROMPTS_DIR; no prompt text in code", "passes": true},
+    {"id": "LLM-06", "service": "ai-assistant-service", "description": "Function calling get_recent_transactions with service-side ownership validation, plus validated structured JSON output with one repair retry", "passes": true},
+
+    {"id": "GOV-01", "service": "ai-assistant-service", "description": "G1 PII masking of card, national ID, phone and email before embedding, model, logs and audit (EV-11 masked text matches exactly)", "passes": true},
+    {"id": "GOV-02", "service": "ai-assistant-service", "description": "G2 prompt-injection patterns return 400 PROMPT_INJECTION_BLOCKED with no Azure call and an audit row BLOCKED_INJECTION", "passes": true},
+    {"id": "GOV-03", "service": "ai-assistant-service", "description": "G3 action, data-access and out-of-scope requests get the canonical refusal (200, usage 0, no model call)", "passes": true},
+    {"id": "GOV-04", "service": "ai-assistant-service", "description": "G4 grounding: answers must cite a retrieved chunk built from payloads by the service; no valid source means NOT_FOUND", "passes": true},
+    {"id": "GOV-05", "service": "ai-assistant-service", "description": "G5 Azure content filter returns the CONTENT_FILTER answer; 429/timeout/5xx retried with back-off, exhausted -> 502 LLM_*", "passes": true},
+    {"id": "GOV-06", "service": "ai-assistant-service", "description": "G6 no cross-customer leakage: explaining another user's account -> 403 before any model call; tool denial -> DATA_ACCESS_REFUSAL", "passes": true},
+    {"id": "GOV-07", "service": "ai-assistant-service", "description": "G7 every 200 AIResponse carries the canonical AI disclaimer set by the service", "passes": true},
+    {"id": "GOV-08", "service": "ai-assistant-service", "description": "Audit log row for every AI request without raw PII, per-user AI rate limit (429 RATE_LIMITED at the gateway) and human escalation path", "passes": true},
+
+    {"id": "EXP-01", "service": "harness", "description": "E1 prompt design: rag_v1_plain vs rag_v2_structured vs rag_v3_fewshot -> accuracy and format compliance recorded", "passes": false},
+    {"id": "EXP-02", "service": "harness", "description": "E2 temperature 0.0/0.3/0.7/1.0, each answerable question asked 5x -> consistency and accuracy recorded", "passes": false},
+    {"id": "EXP-03", "service": "harness", "description": "E3 chunk size 300/600/1000 (overlap 80) in separate collections -> retrieval hit rate and accuracy recorded", "passes": false},
+    {"id": "EXP-04", "service": "harness", "description": "E4 top-k 2/4/8 -> accuracy vs mean total tokens vs mean latency recorded", "passes": false},
+    {"id": "EXP-05", "service": "harness", "description": "E5 RAG vs model-only -> unsupported statements counted; recommended configuration written to eval/experiment_summary.json", "passes": false},
+
+    {"id": "DEP-01", "service": "compose", "description": "docker compose up from a clean clone starts all services, DBs, Qdrant, RabbitMQ, Redis with healthchecks and startup ordering", "passes": false},
+    {"id": "DEP-02", "service": "repo", "description": ".env.example has placeholders only, .env is git-ignored and harness/secret_scan.py exits 0", "passes": true},
+    {"id": "DEP-03", "service": "repo", "description": "README covers prerequisites, Azure OpenAI deployments and Blob container setup, start command and smoke tests", "passes": true}
+  ]
+}

@@ -1,0 +1,60 @@
+# ============================================================================
+# bank-genai-capstone .gitignore
+# Mandatory gate: no secrets, keys or local data in Git.
+# ============================================================================
+
+# ---- Secrets (NEVER commit) ------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+secrets/
+.claude/settings.local.json
+
+# ---- Local database / broker / vector-store volumes ------------------------
+volumes/
+pgdata/
+postgres-data/
+*-db-data/
+qdrant_storage/
+qdrant-data/
+rabbitmq-data/
+redis-data/
+/data/
+docker-compose.override.yml
+
+# ---- Python ----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# ---- Node / TypeScript -----------------------------------------------------
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+
+# ---- Logs / OS / IDE -------------------------------------------------------
+*.log
+logs/
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+
+# ---- Local test artefacts ----
+.testdb/
+.venv/
+frontend/dist/

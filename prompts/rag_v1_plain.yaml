@@ -1,0 +1,14 @@
+id: rag_v1_plain
+version: 1
+task: rag_chat
+description: Plain baseline prompt for experiment E1. No refusal rules, free-text answer.
+response_format: text
+model_params: {temperature: 0.2, top_p: 1.0, max_output_tokens: 500}
+system: |-
+  You are a helpful assistant for a bank. Use the context to answer the question.
+user: |-
+  Context:
+  {{context}}
+
+  Question: {{question}}
+  Answer:

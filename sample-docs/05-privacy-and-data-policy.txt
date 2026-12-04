@@ -1,0 +1,72 @@
+<<PAGE 1>>
+KESTREL BANK LIMITED
+PRIVACY AND DATA POLICY
+Document reference: KB-PRIV | Version 2.1 | Effective from 1 January 2026
+Kestrel Bank is a fictional bank. This document was written for training purposes only.
+
+SECTION 1. SCOPE AND PURPOSE
+
+1.1 This policy explains what personal data Kestrel Bank Limited (the "Bank") collects about customers, why it collects it, how long it keeps it, how it protects it, and what rights customers have.
+
+1.2 Data the Bank collects. (a) Identity data: name, date of birth, photograph, national ID number, PAN. (b) Contact data: address, phone number, email address. (c) Financial data: account balances, transactions, loan and card records. (d) KYC documents. (e) Device and usage data from the mobile app and net banking. (f) Recordings of calls to customer care.
+
+1.3 Why the Bank uses the data. To open and run accounts, to verify identity (KYC) and prevent money laundering and fraud, to meet legal and regulatory duties, to provide customer support, and, only with the customer's consent, to send marketing messages.
+
+1.4 Sharing. The Bank shares data only with credit bureaus, card networks, regulators and auditors, and with service providers who are bound by contract to protect it. The Bank never sells customer data.
+
+SECTION 2. THE AI VIRTUAL ASSISTANT
+
+2.1 The Bank's virtual assistant uses models hosted on Microsoft Azure OpenAI. Before a question is processed, card numbers, 12-digit national ID numbers, phone numbers and email addresses are masked automatically. The unmasked values are not sent to the model and are not stored.
+
+2.2 The assistant answers only from approved Bank documents and from the customer's own transactions. It cannot make payments or approve requests. Its answers are AI-generated and are not financial advice.
+
+2.3 Every assistant request is recorded in an audit log that holds the masked question, the sources used and the safety outcome. Customer conversations are not used to train any model.
+
+<<PAGE 2>>
+SECTION 3. DATA RETENTION
+
+3.1 The Bank keeps data only for as long as the purpose or the law requires. The retention periods are:
+- Account opening and KYC records: 8 years after the account is closed.
+- Transaction records and statements: 8 years from the date of the transaction.
+- Loan records: 8 years after the loan is closed.
+- Card dispute files: 5 years after the dispute is resolved.
+- Recordings of calls to customer care: 12 months.
+- CCTV footage at branches and ATMs: 90 days.
+- Applications that were declined or abandoned: 12 months.
+- Marketing consent records: until consent is withdrawn and for 2 years after that.
+- AI assistant audit logs (masked): 24 months.
+
+3.2 After the retention period ends, the Bank deletes the data or anonymises it permanently within 90 days.
+
+SECTION 4. HOW PII IS PROTECTED
+
+4.1 Encryption. Personal data is encrypted with AES-256 when stored and with TLS 1.2 or higher when sent over a network.
+
+4.2 Access control. Staff can see only the data their role needs. Access is logged, and access rights are reviewed every quarter.
+
+4.3 Masking. Card numbers and national ID numbers are shown with only the last 4 digits. Personal data is masked in application logs and test data.
+
+4.4 Suppliers. Every supplier that handles personal data signs a data protection agreement and is reviewed every year.
+
+4.5 Data breach. If personal data is breached, the Bank informs the regulator and every affected customer within 72 hours of confirming the breach.
+
+<<PAGE 3>>
+SECTION 5. CUSTOMER RIGHTS
+
+5.1 A customer has the right (a) to access a copy of the personal data the Bank holds, (b) to have wrong or incomplete data corrected, (c) to ask for data to be erased, (d) to withdraw consent, and (e) to nominate another person to exercise these rights if the customer dies or becomes incapacitated.
+
+5.2 Response times. The Bank gives a copy of the data within 30 days of a verified request. Corrections are made within 15 days. An erasure request is assessed within 30 days. Data that the Bank must keep by law cannot be erased until the retention period in Section 3 ends, and the Bank explains this in writing.
+
+5.3 Withdrawing consent. Marketing consent can be withdrawn at any time in the app, by replying STOP to an SMS or by calling customer care, and takes effect immediately. If a customer withdraws consent for data that is essential to run an account, the Bank may not be able to continue the service.
+
+5.4 How to make a request. Requests can be made in the mobile app under Privacy Centre, at any branch, or by email to privacy@kestrelbank.example.
+
+SECTION 6. ESCALATION CHANNELS FOR COMPLAINTS
+
+6.1 Level 1 - Branch Manager or customer care. Call 1800-000-1234 (24 hours a day) or visit the branch. The Bank acknowledges the complaint immediately and aims to resolve it within 5 working days.
+
+6.2 Level 2 - Grievance Officer. If Level 1 does not resolve the complaint, write to grievance@kestrelbank.example. The Grievance Officer acknowledges within 2 working days and resolves within 15 working days.
+
+6.3 Level 3 - Data Protection Officer. For unresolved privacy or data complaints, or any suspected data breach, write to dpo@kestrelbank.example. The Data Protection Officer replies within 15 working days.
+
+6.4 Level 4 - External. If the customer has not received a satisfactory reply within 30 days of Level 2, the customer can approach the Banking Ombudsman under the Reserve Bank's Integrated Ombudsman Scheme.

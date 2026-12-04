@@ -1,0 +1,362 @@
+# bank-genai-capstone - one command: `docker compose up --build`
+#
+# Configuration comes from .env (cp .env.example .env) through explicit ${VAR}
+# interpolation in each service's `environment:` block - NOT env_file - so a shell
+# variable overrides .env (harness/run_experiments.py relies on this).
+# Each service receives ONLY the variables context/01 section 9 allows it.
+# Only api-gateway (8000) and the frontend (5173) are published; the Qdrant and
+# RabbitMQ UIs are bound to 127.0.0.1. Startup tiers follow context/01 section 8.
+
+x-healthcheck-timing: &hc
+  interval: 5s
+  timeout: 5s
+  retries: 30
+  start_period: 15s
+
+services:
+  # ---------------------------------------------------------------- tier 0: infrastructure
+  auth-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${AUTH_DB_NAME}
+      POSTGRES_USER: ${AUTH_DB_USER}
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD}
+    volumes:
+      - auth-db-data:/var/lib/postgresql/data
+      - ./services/auth-service/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      <<: *hc
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    restart: unless-stopped
+
+  customer-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${CUSTOMER_DB_NAME}
+      POSTGRES_USER: ${CUSTOMER_DB_USER}
+      POSTGRES_PASSWORD: ${CUSTOMER_DB_PASSWORD}
+    volumes:
+      - customer-db-data:/var/lib/postgresql/data
+      - ./services/customer-service/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      <<: *hc
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    restart: unless-stopped
+
+  account-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${ACCOUNT_DB_NAME}
+      POSTGRES_USER: ${ACCOUNT_DB_USER}
+      POSTGRES_PASSWORD: ${ACCOUNT_DB_PASSWORD}
+    volumes:
+      - account-db-data:/var/lib/postgresql/data
+      - ./services/account-service/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      <<: *hc
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    restart: unless-stopped
+
+  transaction-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${TRANSACTION_DB_NAME}
+      POSTGRES_USER: ${TRANSACTION_DB_USER}
+      POSTGRES_PASSWORD: ${TRANSACTION_DB_PASSWORD}
+    volumes:
+      - transaction-db-data:/var/lib/postgresql/data
+      - ./services/transaction-service/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      <<: *hc
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    restart: unless-stopped
+
+  notif-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${NOTIF_DB_NAME}
+      POSTGRES_USER: ${NOTIF_DB_USER}
+      POSTGRES_PASSWORD: ${NOTIF_DB_PASSWORD}
+    volumes:
+      - notif-db-data:/var/lib/postgresql/data
+      - ./services/notification-service/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      <<: *hc
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    restart: unless-stopped
+
+  audit-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${AUDIT_DB_NAME}
+      POSTGRES_USER: ${AUDIT_DB_USER}
+      POSTGRES_PASSWORD: ${AUDIT_DB_PASSWORD}
+    volumes:
+      - audit-db-data:/var/lib/postgresql/data
+      - ./services/ai-assistant-service/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      <<: *hc
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      <<: *hc
+      test: ["CMD", "redis-cli", "ping"]
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    hostname: rabbitmq  # stable node name so the data volume is reused across restarts
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    ports:
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      <<: *hc
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      start_period: 30s
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:v1.15.5
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant-data:/qdrant/storage
+    healthcheck:
+      <<: *hc
+      # The image has no curl/wget: plain TCP check with bash /dev/tcp.
+      test: ["CMD", "bash", "-c", ":> /dev/tcp/127.0.0.1/6333"]
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- tier 1
+  auth-service:
+    build: ./services/auth-service
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL}
+      AUTH_DB_URL: ${AUTH_DB_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ALGORITHM: ${JWT_ALGORITHM}
+      JWT_EXPIRY_MINUTES: ${JWT_EXPIRY_MINUTES}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      RABBITMQ_URL: ${RABBITMQ_URL}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE}
+      RABBITMQ_QUEUE_TRANSFER_COMPLETED: ${RABBITMQ_QUEUE_TRANSFER_COMPLETED}
+      RABBITMQ_QUEUE_USER_LOGGED_IN: ${RABBITMQ_QUEUE_USER_LOGGED_IN}
+      RABBITMQ_DLX_EXCHANGE: ${RABBITMQ_DLX_EXCHANGE}
+      RABBITMQ_DEAD_LETTER_QUEUE: ${RABBITMQ_DEAD_LETTER_QUEUE}
+    depends_on:
+      auth-db: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    healthcheck:
+      <<: *hc
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8001/health', timeout=4)"]
+    restart: unless-stopped
+
+  customer-service:
+    build: ./services/customer-service
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL}
+      CUSTOMER_DB_URL: ${CUSTOMER_DB_URL}
+    depends_on:
+      customer-db: { condition: service_healthy }
+    healthcheck:
+      <<: *hc
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8002/health', timeout=4)"]
+    restart: unless-stopped
+
+  account-service:
+    build: ./services/account-service
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL}
+      ACCOUNT_DB_URL: ${ACCOUNT_DB_URL}
+      CUSTOMER_SERVICE_URL: ${CUSTOMER_SERVICE_URL}
+      INTERNAL_HTTP_TIMEOUT_SECONDS: ${INTERNAL_HTTP_TIMEOUT_SECONDS}
+      INTERNAL_HTTP_MAX_RETRIES: ${INTERNAL_HTTP_MAX_RETRIES}
+      INTERNAL_HTTP_BACKOFF_SECONDS: ${INTERNAL_HTTP_BACKOFF_SECONDS}
+    depends_on:
+      account-db: { condition: service_healthy }
+    healthcheck:
+      <<: *hc
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8003/health', timeout=4)"]
+    restart: unless-stopped
+
+  notification-service:
+    build: ./services/notification-service
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL}
+      NOTIF_DB_URL: ${NOTIF_DB_URL}
+      RABBITMQ_URL: ${RABBITMQ_URL}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE}
+      RABBITMQ_QUEUE_TRANSFER_COMPLETED: ${RABBITMQ_QUEUE_TRANSFER_COMPLETED}
+      RABBITMQ_QUEUE_USER_LOGGED_IN: ${RABBITMQ_QUEUE_USER_LOGGED_IN}
+      RABBITMQ_DLX_EXCHANGE: ${RABBITMQ_DLX_EXCHANGE}
+      RABBITMQ_DEAD_LETTER_QUEUE: ${RABBITMQ_DEAD_LETTER_QUEUE}
+    depends_on:
+      notif-db: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    healthcheck:
+      <<: *hc
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8005/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+    restart: unless-stopped
+
+  document-service:
+    build: ./services/document-service
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL}
+      AZURE_STORAGE_CONNECTION_STRING: ${AZURE_STORAGE_CONNECTION_STRING}
+      AZURE_STORAGE_CONTAINER: ${AZURE_STORAGE_CONTAINER}
+      DOCUMENT_MAX_UPLOAD_MB: ${DOCUMENT_MAX_UPLOAD_MB}
+      DOCUMENT_ALLOWED_EXTENSIONS: ${DOCUMENT_ALLOWED_EXTENSIONS}
+    healthcheck:
+      <<: *hc
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8006/health', timeout=4)"]
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- tier 2
+  transaction-service:
+    build: ./services/transaction-service
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL}
+      TRANSACTION_DB_URL: ${TRANSACTION_DB_URL}
+      ACCOUNT_SERVICE_URL: ${ACCOUNT_SERVICE_URL}
+      INTERNAL_HTTP_TIMEOUT_SECONDS: ${INTERNAL_HTTP_TIMEOUT_SECONDS}
+      INTERNAL_HTTP_MAX_RETRIES: ${INTERNAL_HTTP_MAX_RETRIES}
+      INTERNAL_HTTP_BACKOFF_SECONDS: ${INTERNAL_HTTP_BACKOFF_SECONDS}
+      RABBITMQ_URL: ${RABBITMQ_URL}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE}
+      RABBITMQ_QUEUE_TRANSFER_COMPLETED: ${RABBITMQ_QUEUE_TRANSFER_COMPLETED}
+      RABBITMQ_QUEUE_USER_LOGGED_IN: ${RABBITMQ_QUEUE_USER_LOGGED_IN}
+      RABBITMQ_DLX_EXCHANGE: ${RABBITMQ_DLX_EXCHANGE}
+      RABBITMQ_DEAD_LETTER_QUEUE: ${RABBITMQ_DEAD_LETTER_QUEUE}
+    depends_on:
+      transaction-db: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      account-service: { condition: service_healthy }
+    healthcheck:
+      <<: *hc
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8004/health', timeout=4)"]
+    restart: unless-stopped
+
+  ai-assistant-service:
+    build: ./services/ai-assistant-service
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL}
+      AUDIT_DB_URL: ${AUDIT_DB_URL}
+      # Azure OpenAI
+      AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT}
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY}
+      AZURE_OPENAI_API_VERSION: ${AZURE_OPENAI_API_VERSION}
+      AZURE_OPENAI_CHAT_DEPLOYMENT: ${AZURE_OPENAI_CHAT_DEPLOYMENT}
+      AZURE_OPENAI_EMBEDDING_DEPLOYMENT: ${AZURE_OPENAI_EMBEDDING_DEPLOYMENT}
+      AZURE_OPENAI_EMBEDDING_DIMENSIONS: ${AZURE_OPENAI_EMBEDDING_DIMENSIONS}
+      AZURE_OPENAI_TIMEOUT_SECONDS: ${AZURE_OPENAI_TIMEOUT_SECONDS}
+      AZURE_OPENAI_MAX_RETRIES: ${AZURE_OPENAI_MAX_RETRIES}
+      AZURE_OPENAI_RETRY_BASE_SECONDS: ${AZURE_OPENAI_RETRY_BASE_SECONDS}
+      COST_PER_1K_PROMPT_TOKENS_USD: ${COST_PER_1K_PROMPT_TOKENS_USD}
+      COST_PER_1K_COMPLETION_TOKENS_USD: ${COST_PER_1K_COMPLETION_TOKENS_USD}
+      COST_PER_1K_EMBEDDING_TOKENS_USD: ${COST_PER_1K_EMBEDDING_TOKENS_USD}
+      # RAG + generation (experiment variables: shell values override .env)
+      CHUNK_SIZE_TOKENS: ${CHUNK_SIZE_TOKENS}
+      CHUNK_OVERLAP_TOKENS: ${CHUNK_OVERLAP_TOKENS}
+      TOP_K: ${TOP_K}
+      SIMILARITY_THRESHOLD: ${SIMILARITY_THRESHOLD}
+      TOKENIZER_ENCODING: ${TOKENIZER_ENCODING}
+      RAG_PROMPT_TEMPLATE: ${RAG_PROMPT_TEMPLATE}
+      TX_EXPLAIN_PROMPT_TEMPLATE: ${TX_EXPLAIN_PROMPT_TEMPLATE}
+      PROMPTS_DIR: /app/prompts
+      TEMPERATURE: ${TEMPERATURE}
+      TOP_P: ${TOP_P}
+      MAX_OUTPUT_TOKENS: ${MAX_OUTPUT_TOKENS}
+      MAX_INPUT_CHARS: ${MAX_INPUT_CHARS}
+      TX_EXPLAIN_TEMPERATURE: ${TX_EXPLAIN_TEMPERATURE}
+      TX_EXPLAIN_MAX_OUTPUT_TOKENS: ${TX_EXPLAIN_MAX_OUTPUT_TOKENS}
+      ESCALATION_CONFIDENCE_THRESHOLD: ${ESCALATION_CONFIDENCE_THRESHOLD}
+      # Qdrant
+      QDRANT_URL: ${QDRANT_URL}
+      QDRANT_API_KEY: ${QDRANT_API_KEY}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION}
+      # Services it calls (context/01 section 4)
+      ACCOUNT_SERVICE_URL: ${ACCOUNT_SERVICE_URL}
+      TRANSACTION_SERVICE_URL: ${TRANSACTION_SERVICE_URL}
+      DOCUMENT_SERVICE_URL: ${DOCUMENT_SERVICE_URL}
+      INTERNAL_HTTP_TIMEOUT_SECONDS: ${INTERNAL_HTTP_TIMEOUT_SECONDS}
+      INTERNAL_HTTP_MAX_RETRIES: ${INTERNAL_HTTP_MAX_RETRIES}
+      INTERNAL_HTTP_BACKOFF_SECONDS: ${INTERNAL_HTTP_BACKOFF_SECONDS}
+    volumes:
+      - ./prompts:/app/prompts:ro
+    depends_on:
+      audit-db: { condition: service_healthy }
+      qdrant: { condition: service_healthy }
+    healthcheck:
+      <<: *hc
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8007/health', timeout=4)"]
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- tier 3
+  api-gateway:
+    build: ./services/api-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL}
+      REDIS_URL: ${REDIS_URL}
+      AI_RATE_LIMIT_PER_MINUTE: ${AI_RATE_LIMIT_PER_MINUTE}
+      GLOBAL_RATE_LIMIT_PER_MINUTE: ${GLOBAL_RATE_LIMIT_PER_MINUTE}
+      GATEWAY_PROXY_TIMEOUT_SECONDS: ${GATEWAY_PROXY_TIMEOUT_SECONDS}
+      GATEWAY_AI_PROXY_TIMEOUT_SECONDS: ${GATEWAY_AI_PROXY_TIMEOUT_SECONDS}
+      GATEWAY_INGEST_TIMEOUT_SECONDS: ${GATEWAY_INGEST_TIMEOUT_SECONDS}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+      AUTH_SERVICE_URL: ${AUTH_SERVICE_URL}
+      CUSTOMER_SERVICE_URL: ${CUSTOMER_SERVICE_URL}
+      ACCOUNT_SERVICE_URL: ${ACCOUNT_SERVICE_URL}
+      TRANSACTION_SERVICE_URL: ${TRANSACTION_SERVICE_URL}
+      NOTIFICATION_SERVICE_URL: ${NOTIFICATION_SERVICE_URL}
+      DOCUMENT_SERVICE_URL: ${DOCUMENT_SERVICE_URL}
+      AI_ASSISTANT_SERVICE_URL: ${AI_ASSISTANT_SERVICE_URL}
+      INTERNAL_HTTP_TIMEOUT_SECONDS: ${INTERNAL_HTTP_TIMEOUT_SECONDS}
+      INTERNAL_HTTP_MAX_RETRIES: ${INTERNAL_HTTP_MAX_RETRIES}
+      INTERNAL_HTTP_BACKOFF_SECONDS: ${INTERNAL_HTTP_BACKOFF_SECONDS}
+    depends_on:
+      redis: { condition: service_healthy }
+      auth-service: { condition: service_healthy }
+      customer-service: { condition: service_healthy }
+      account-service: { condition: service_healthy }
+      transaction-service: { condition: service_healthy }
+      notification-service: { condition: service_healthy }
+      document-service: { condition: service_healthy }
+      ai-assistant-service: { condition: service_healthy }
+    healthcheck:
+      <<: *hc
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- demo web UI (http://localhost:5173)
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      api-gateway: { condition: service_healthy }
+    healthcheck:
+      <<: *hc
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:5173/"]
+    restart: unless-stopped
+
+volumes:
+  auth-db-data:
+  customer-db-data:
+  account-db-data:
+  transaction-db-data:
+  notif-db-data:
+  audit-db-data:
+  rabbitmq-data:
+  qdrant-data:

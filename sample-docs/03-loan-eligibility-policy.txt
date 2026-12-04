@@ -1,0 +1,75 @@
+<<PAGE 1>>
+KESTREL BANK LIMITED
+LOAN ELIGIBILITY POLICY - PERSONAL LOANS AND HOME LOANS
+Document reference: KB-LOAN-ELIG | Version 2.4 | Effective from 1 January 2026
+Kestrel Bank is a fictional bank. This document was written for training purposes only.
+
+SECTION 1. GENERAL CONDITIONS
+
+1.1 This policy sets the minimum eligibility criteria for Kestrel Personal Loans and Kestrel Home Loans. Other loan products have separate policies that are not part of this document.
+
+1.2 Every applicant must be a resident individual, must give written consent for the Bank to obtain a credit report from a credit bureau, and must not have a written-off or settled loan account in the last 24 months.
+
+1.3 Meeting the minimum criteria does not guarantee approval. The Bank makes the final sanction decision after credit appraisal and may decline any application, giving the applicant a reason code.
+
+SECTION 2. PERSONAL LOAN ELIGIBILITY
+
+2.1 Loan amount and tenure. A Personal Loan can be sanctioned for amounts from INR 50,000 to INR 2,500,000, repayable over 12 to 60 months in equated monthly instalments (EMIs).
+
+2.2 Age. A salaried applicant must be between 21 and 58 years old at the time of application and not older than 60 years when the loan matures. A self-employed applicant must be between 25 and 65 years old at application and not older than 70 years at maturity.
+
+2.3 Income. A salaried applicant must have a net monthly income of at least INR 25,000. A self-employed applicant must have a total annual income of at least INR 400,000 as shown in the latest income tax return.
+
+2.4 Employment stability. A salaried applicant needs at least 1 year of total work experience, including at least 6 months with the current employer. A self-employed applicant needs a business that has been running for at least 3 years.
+
+2.5 Credit score. The minimum credit bureau score for a Personal Loan is 700. Applicants scoring 750 or above get standard pricing. Applicants scoring from 700 to 749 are charged a rate loading of 1.0% per year over standard pricing. Applications with a score below 700 are declined.
+
+2.6 Repayment capacity. The total of all monthly loan obligations, including the proposed EMI, must not exceed 50% of the applicant's net monthly income.
+
+2.7 Indicative interest rate. Personal Loan interest rates range from 11.50% to 16.50% per year depending on the credit score, income and employer category.
+
+<<PAGE 2>>
+SECTION 3. HOME LOAN ELIGIBILITY
+
+3.1 Loan amount and tenure. A Home Loan can be sanctioned for amounts from INR 500,000 to INR 50,000,000, repayable over up to 30 years (360 months).
+
+3.2 Age. A salaried applicant must be between 23 and 60 years old at application. A self-employed applicant must be between 25 and 65 years old at application. For both, the age at loan maturity must not exceed 70 years.
+
+3.3 Income. A salaried applicant must have a net monthly income of at least INR 40,000. A self-employed applicant must have a total annual income of at least INR 600,000 as shown in the latest income tax return.
+
+3.4 Credit score. The minimum credit bureau score for a Home Loan is 725. Applications with a score below 725 are declined.
+
+3.5 Repayment capacity. The total of all monthly loan obligations, including the proposed EMI, must not exceed 55% of the applicant's net monthly income.
+
+3.6 Loan-to-value (LTV). The Bank finances up to 90% of the property value for loans up to INR 3,000,000; up to 80% for loans above INR 3,000,000 and up to INR 7,500,000; and up to 75% for loans above INR 7,500,000. The borrower pays the remaining amount as margin money.
+
+3.7 Property. The property must have a clear and marketable title, must be in an area approved by the Bank for lending, and must be either completed or under construction with an approved building plan.
+
+3.8 Co-applicants. A spouse, parent or adult child can apply as a co-applicant and their income can be added to the application. Every co-applicant must also meet the minimum credit score for the loan.
+
+SECTION 4. PROCESSING
+
+4.1 Processing fee. The Personal Loan processing fee is 2% of the sanctioned amount (minimum INR 1,500) and the Home Loan processing fee is 0.50% of the sanctioned amount (maximum INR 15,000), both plus GST, as set out in the Fees and Charges Schedule (KB-FEES).
+
+4.2 Decision time. The Bank decides a Personal Loan application within 3 working days after it receives all documents. For a Home Loan the decision is made within 7 working days after the Bank receives all documents and the property valuation report.
+
+4.3 Pre-approved offers. A customer who has received a salary credit in a Kestrel Bank account in each of the last 12 months may see a pre-approved Personal Loan offer in the mobile app. The customer still has to complete KYC and provide the latest salary slip.
+
+4.4 Declined applications. A declined applicant can apply again after 90 days, or earlier if the reason for the decline was a missing document that has now been supplied.
+
+<<PAGE 3>>
+SECTION 5. DOCUMENTS REQUIRED
+
+5.1 Documents for every applicant. (a) Proof of identity and proof of address: any officially valid document accepted for account opening. The accepted list is in Section 5 (KYC rules) of the Savings Account Terms (KB-SAV-TERMS). (b) PAN card, or Form 60 if the applicant does not have a PAN. (c) Two recent passport-size photographs. (d) A signed loan application form.
+
+5.2 Salaried applicants applying for a Personal Loan. (a) Salary slips for the last 3 months. (b) Bank statements for the last 6 months of the account into which the salary is credited. (c) The latest Form 16 or income tax return. (d) Employee ID card or appointment letter.
+
+5.3 Self-employed applicants applying for a Personal Loan. (a) Income tax returns with computation of income for the last 2 years. (b) Bank statements for the last 12 months of the main business account. (c) Business proof such as a registration certificate or GST registration certificate.
+
+5.4 Additional documents for a Home Loan. (a) Salaried applicants give salary slips for the last 6 months, bank statements for the last 12 months and Form 16 for the last 2 years. (b) Property documents: sale agreement or builder's allotment letter, copies of the title deeds, the approved building plan, a no-objection certificate from the builder or housing society, and the latest property tax receipt. (c) The Bank arranges the property valuation through a Bank-empanelled valuer.
+
+SECTION 6. AFTER APPROVAL
+
+6.1 The sanction letter is valid for 30 days. The loan is disbursed after the Bank has verified the documents and completed its legal check of the property (Home Loans).
+
+6.2 EMIs are collected by an auto-debit mandate from the customer's Kestrel Bank account or another account nominated by the customer.

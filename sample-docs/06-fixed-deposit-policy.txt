@@ -1,0 +1,67 @@
+<<PAGE 1>>
+KESTREL BANK LIMITED
+SMART FIXED DEPOSIT POLICY
+Document reference: KB-FD-POLICY | Version 1.0 | Effective from 1 December 2026
+Kestrel Bank is a fictional bank. This document was written for training purposes only.
+
+SECTION 1. PRODUCT AND ELIGIBILITY
+
+1.1 The Kestrel Smart Fixed Deposit (the "Smart FD") lets a customer lock a lump sum with Kestrel Bank Limited (the "Bank") for a fixed period and earn a fixed rate of interest.
+
+1.2 Who can open a Smart FD. Any resident individual aged 18 years or above who holds a Kestrel Savings Account can open a Smart FD, alone or jointly with one other person.
+
+1.3 Deposit amount. The minimum Smart FD is INR 5,000. The maximum for a single Smart FD is INR 20,000,000. Amounts must be in multiples of INR 1,000.
+
+1.4 Tenure. A Smart FD can be booked for any period from 7 days to 10 years.
+
+SECTION 2. SMART FD INTEREST RATES
+
+2.1 Interest rates for a regular customer, per year, by tenure:
+- 7 days to 45 days: 3.25%
+- 46 days to 179 days: 4.50%
+- 180 days to 364 days: 6.10%
+- 1 year to less than 2 years: 6.85%
+- 2 years to 5 years: 7.00%
+- More than 5 years and up to 10 years: 6.75%
+
+2.2 Senior citizens. A customer aged 60 years or above earns an additional 0.50% per year on every tenure.
+
+2.3 The rate is fixed on the day the Smart FD is booked and does not change during the tenure.
+
+<<PAGE 2>>
+SECTION 3. INTEREST PAYOUT AND MATURITY
+
+3.1 Payout options. The customer chooses one option when booking: (a) monthly payout to the savings account, (b) quarterly payout to the savings account, or (c) cumulative, where interest is compounded quarterly and paid together with the principal at maturity. The monthly and quarterly options pay slightly lower rates than the cumulative option.
+
+3.2 Maturity instruction. The customer chooses at booking whether the Smart FD is renewed automatically for the same tenure at the rate then in force, or whether the principal and interest are credited to the savings account on the maturity date.
+
+3.3 Grace period. If the customer gives no maturity instruction, the Bank renews the Smart FD automatically for the same tenure. The customer can close the renewed FD without a penalty within 14 days of the renewal date.
+
+SECTION 4. PREMATURE WITHDRAWAL
+
+4.1 A Smart FD can be closed before maturity. If the Smart FD is closed before maturity, the Bank pays interest at a rate that is 1.00% per year lower than the rate applicable for the period the deposit actually remained with the Bank. This is the premature withdrawal penalty.
+
+4.2 No interest is paid if a Smart FD is closed within the first 7 days.
+
+4.3 Partial withdrawal. A customer can withdraw part of a Smart FD early, in multiples of INR 1,000, provided the remaining amount is at least INR 5,000. The part withdrawn is subject to the penalty in 4.1.
+
+SECTION 5. LOAN AGAINST A SMART FD
+
+5.1 A customer can borrow up to 90% of the principal of a Smart FD without breaking it. The interest rate on the loan is 2.00% per year above the Smart FD rate. The Smart FD stays pledged until the loan is repaid.
+
+<<PAGE 3>>
+SECTION 6. TAX
+
+6.1 Tax is deducted at source on Smart FD interest where the law requires it. A customer who expects to have no tax liability can submit the prescribed declaration form at the start of each financial year.
+
+SECTION 7. JOINT HOLDERS AND NOMINATION
+
+7.1 A Smart FD booked jointly can be operated by either holder or by both holders together, as chosen at booking. The maturity amount is paid to the first holder's savings account unless instructed otherwise.
+
+7.2 Every Smart FD must have a nominee. A customer can change the nominee at any time in the mobile app at no charge.
+
+SECTION 8. CLOSURE AT MATURITY AND CHANGES
+
+8.1 On the maturity date, the Bank credits the principal and interest to the savings account on the same day, or renews the Smart FD as instructed.
+
+8.2 The Bank may change Smart FD rates for new deposits at any time. Existing deposits keep the rate fixed at booking. Any other change to this policy is notified 30 days in advance.
